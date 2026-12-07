@@ -475,9 +475,11 @@ class ChaoxingClient:
             stu_url, f = self._enter_course(course)
         extras: dict = {"exams": [], "notices": [], "grades": {},
                         "chapters": {}, "discussions": [], "materials": []}
-        for key, fn in (("exams", self._fetch_exams),
+        # 成绩统计页对请求负载敏感（高负载时段会返回无分数表的降级页），
+        # 放在每门课的最前面抓，尽量趁会话请求量还低时拿到。
+        for key, fn in (("grades", self._fetch_statistics),
+                        ("exams", self._fetch_exams),
                         ("notices", self._fetch_notices),
-                        ("grades", self._fetch_statistics),
                         ("chapters", self._fetch_chapters),
                         ("discussions", self._fetch_discussions),
                         ("materials", self._fetch_materials)):
@@ -502,10 +504,11 @@ class ChaoxingClient:
         for course in active:
             try:
                 stu_url, f = self._enter_course(course)
+                # 先抓扩展板块（尤其成绩统计，趁本课请求量还低），再抓作业
+                extras = self.fetch_extras(course, stu_url, f)
                 items = self.list_homework(course, stu_url, f)
                 for item in items:
                     all_items[item["key"]] = item
-                extras = self.fetch_extras(course, stu_url, f)
                 grades = extras.setdefault("grades", {})
                 grades["graded"] = sum(
                     1 for it in items if it["status"] == "已完成")
