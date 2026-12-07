@@ -1,0 +1,7 @@
+# 凭据与本地数据，绝不进仓库
+.env
+cookie.txt
+data/
+__pycache__/
+*.pyc
+.venv/

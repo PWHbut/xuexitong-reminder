@@ -1,0 +1,32 @@
+name: xuexitong-homework-check
+
+# 每天北京时间 08:00 / 20:00 各巡检一次（UTC 00:00 / 12:00）
+on:
+  schedule:
+    - cron: "0 0,12 * * *"
+  workflow_dispatch: {}   # 允许手动触发测试
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: 恢复上次快照与提醒状态
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: xxt-data-${{ github.run_id }}
+          restore-keys: xxt-data-
+      - name: 巡检并提醒
+        env:
+          XXT_COOKIE: ${{ secrets.XXT_COOKIE }}          # 学习通会话 Cookie
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}  # 可选
+          SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}  # 可选
+        run: python run.py check
+
+# 注意：GitHub 对 60 天无活动的仓库会禁用定时任务，
+# 收到禁用提示邮件后到 Actions 页面点一次启用即可。
