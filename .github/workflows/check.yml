@@ -7,8 +7,7 @@ on:
   workflow_dispatch: {}   # 允许手动触发测试
 
 permissions:
-  contents: read
-  issues: write           # 用 Issue 做通知通道，巡检结果直接发到本仓库
+  contents: write   # 允许把生成的看板网页提交回仓库（供 GitHub Pages 发布）
 
 jobs:
   check:
@@ -25,27 +24,26 @@ jobs:
           path: data
           key: xxt-data-${{ github.run_id }}
           restore-keys: xxt-data-
-      - name: 巡检
-        id: check
-        continue-on-error: true
+      - name: 巡检并提醒
         env:
-          XXT_COOKIE: ${{ secrets.XXT_COOKIE }}          # 学习通会话 Cookie（唯一必填）
-          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}  # 可选，填了多一条推送通道
+          XXT_COOKIE: ${{ secrets.XXT_COOKIE }}          # 学习通会话 Cookie
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}  # 可选
           SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}  # 可选
-        run: |
-          python run.py check 2>&1 | tee result.txt
-          echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
-      - name: 有提醒或登录过期时发 Issue 通知
-        if: always()
+        run: python run.py check
+      - name: 生成看板网页
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          XXT_COOKIE: ${{ secrets.XXT_COOKIE }}
+        run: python run.py webboard
+      - name: 发布看板（有变化才提交）
         run: |
-          if grep -q "登录已过期" result.txt; then
-            gh issue create --title "⚠️ 学习通登录已过期，请更新 XXT_COOKIE" --body-file result.txt
-          elif grep -qE "本次产生 [1-9][0-9]* 条提醒" result.txt; then
-            gh issue create --title "📚 学习通作业提醒 $(date +%F)" --body-file result.txt
+          git config user.name "xxt-reminder-bot"
+          git config user.email "actions@github.com"
+          git add docs/index.html
+          if git diff --cached --quiet; then
+            echo "看板无变化，跳过提交"
           else
-            echo "无提醒，不发 Issue"
+            git commit -m "board: 更新作业看板 $(date -u +%F-%T)"
+            git push
           fi
 
 # 注意：GitHub 对 60 天无活动的仓库会禁用定时任务，
