@@ -8,10 +8,11 @@
   python run.py check           执行一次巡检并发送提醒
   python run.py check --dry-run 巡检但不真发、不落盘
   python run.py board           查看最近一次快照的未交作业看板
+  python run.py webboard        联网巡检并生成看板网页 docs/index.html
 """
 import sys
 
-from xxt_reminder.cli import run_board, run_check, run_demo, run_status
+from xxt_reminder.cli import run_board, run_check, run_demo, run_status, run_webboard
 from xxt_reminder.config import Config
 
 
@@ -27,6 +28,8 @@ def main() -> int:
         return run_check(cfg, dry_run="--dry-run" in args)
     if cmd == "board":
         return run_board(cfg)
+    if cmd == "webboard":
+        return run_webboard(cfg)
     print(__doc__)
     return 1
 
