@@ -1,0 +1,19 @@
+name: probe12-tabs
+
+# 临时探针：仅手动触发，校准完成后删除
+on:
+  workflow_dispatch: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: 运行探针（只读）
+        env:
+          XXT_COOKIE: ${{ secrets.XXT_COOKIE }}
+        run: python probe12.py
