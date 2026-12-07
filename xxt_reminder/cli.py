@@ -90,6 +90,24 @@ def run_board(cfg: Config) -> int:
     return 0
 
 
+def run_webboard(cfg: Config, out: str = "docs/index.html") -> int:
+    """联网巡检一次并把看板网页写到 out（供 GitHub Pages 发布）。"""
+    from .board_html import render_board_html
+    from .client import ChaoxingClient, SessionExpired
+
+    client = ChaoxingClient(cfg.cookie, cfg.throttle_seconds)
+    try:
+        curr = client.fetch_all()
+    except SessionExpired:
+        print("❌ 学习通登录已过期：请重新扫码登录并更新会话 Cookie 后再运行。")
+        return 2
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(render_board_html(curr, datetime.now()))
+    print(f"看板已生成：{out}（共 {len(curr)} 项作业）")
+    return 0
+
+
 def run_status(cfg: Config, probe: bool = False) -> int:
     print(cfg.masked_summary())
     if probe:
