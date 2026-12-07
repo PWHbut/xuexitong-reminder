@@ -451,6 +451,8 @@ class ChaoxingClient:
         text = _text_of(body)
         if "长时间没有操作" in text or "没有此页面访问权限" in text:
             return []
+        # 话题列表由前端异步加载，服务端 HTML 里通常没有话题条目；
+        # 只认话题详情链接（带 topicId），避免把导航里的“讨论”误报为话题。
         topics = []
         seen = set()
         for href, title in re.findall(
@@ -458,10 +460,7 @@ class ChaoxingClient:
             title = title.strip()
             if not title or title in seen:
                 continue
-            if not any(k in href for k in ("topic", "grouptopic", "bbs")):
-                continue
-            if any(k in title for k in ("新建话题", "回复我的", "我的话题",
-                                       "全部话题", "提交", "取消")):
+            if not re.search(r"topicId=\d+|/topic/\d+", href):
                 continue
             seen.add(title)
             topics.append({"title": title})
