@@ -91,20 +91,24 @@ def run_board(cfg: Config) -> int:
 
 
 def run_webboard(cfg: Config, out: str = "docs/index.html") -> int:
-    """联网巡检一次并把看板网页写到 out（供 GitHub Pages 发布）。"""
+    """联网巡检一次并把综合看板网页写到 out（供 GitHub Pages 发布）。
+
+    每门课只进入一次，作业与扩展板块（考试/通知/成绩/章节/讨论/资料）
+    共享同一次进入拿到的参数；扩展板块均为 best-effort，失败自动降级。
+    """
     from .board_html import render_board_html
     from .client import ChaoxingClient, SessionExpired
 
     client = ChaoxingClient(cfg.cookie, cfg.throttle_seconds)
     try:
-        curr = client.fetch_all()
+        curr, extras = client.fetch_all_bundles()
     except SessionExpired:
         print("❌ 学习通登录已过期：请重新扫码登录并更新会话 Cookie 后再运行。")
         return 2
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
-        f.write(render_board_html(curr, datetime.now()))
-    print(f"看板已生成：{out}（共 {len(curr)} 项作业）")
+        f.write(render_board_html(curr, datetime.now(), extras))
+    print(f"看板已生成：{out}（共 {len(curr)} 项作业、{len(extras)} 门课扩展数据）")
     return 0
 
 
