@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f7cff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="作业看板">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+<title>学习通作业看板</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --bg:#f5f6fa; --card:#fff; --text:#1c2333; --sub:#6b7280; --line:#e5e7eb;
+  --red:#e5484d; --red-bg:#fdecec; --amber:#d97706; --amber-bg:#fdf3e3;
+  --yellow:#a16207; --yellow-bg:#fef9e2; --green:#16a34a; --accent:#4f7cff; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12141a; --card:#1d2027; --text:#eceef2;
+  --sub:#9aa1ad; --line:#2c2f36; --red-bg:#3a2326; --amber-bg:#38301f; --yellow-bg:#35321d; } }
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  background: var(--bg); color: var(--text); padding: 16px 14px 40px; max-width: 640px; margin: 0 auto; }
+header h1 { font-size: 22px; }
+header .upd { color: var(--sub); font-size: 13px; margin-top: 4px; }
+.stats { display: flex; gap: 8px; margin: 14px 0; }
+.stat { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 0; text-align: center; }
+.stat b { display: block; font-size: 20px; }
+.stat span { font-size: 12px; color: var(--sub); }
+.stat.danger b { color: var(--red); }
+.stat.warn b { color: var(--amber); }
+#q { width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--card); color: var(--text); font-size: 15px; margin-bottom: 14px; }
+h2 { font-size: 16px; margin: 18px 0 10px; }
+.card { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--green);
+  border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+.card.overdue { border-left-color: var(--red); background: var(--red-bg); }
+.card.urgent { border-left-color: var(--red); }
+.card.soon { border-left-color: var(--amber); background: var(--amber-bg); }
+.card.near { border-left-color: var(--yellow); }
+.card-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--sub); }
+.card h3 { font-size: 16px; margin: 5px 0 7px; font-weight: 600; }
+.card .meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--sub); }
+.card .cd { font-weight: 700; color: var(--text); }
+.card.overdue .cd { color: var(--red); }
+.card.urgent .cd { color: var(--red); }
+.card.soon .cd { color: var(--amber); }
+.empty { color: var(--sub); padding: 12px 0; }
+details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+details summary { cursor: pointer; font-size: 15px; padding: 4px 0; }
+details ul { list-style: none; margin-top: 8px; }
+details li { padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 99px;
+  background: var(--bg); border: 1px solid var(--line); color: var(--sub); }
+footer { color: var(--sub); font-size: 12px; text-align: center; margin-top: 26px; line-height: 1.7; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 学习通作业看板</h1>
+  <p class="upd">更新于 2026-12-07 10:04（每天 08:00 / 20:00 自动巡检更新）</p>
+</header>
+<section class="stats">
+  <div class="stat"><b>6</b><span>待提交</span></div>
+  <div class="stat danger"><b>6</b><span>已逾期</span></div>
+  <div class="stat warn"><b>0</b><span>24 小时内截止</span></div>
+</section>
+<input id="q" type="search" placeholder="搜索课程或作业…">
+<h2>待提交</h2>
+<div id="todo">
+<article class="card overdue" data-search="大学物理(一)-1 做功20260327">
+  <div class="card-top"><span class="course">大学物理(一)-1</span><span class='score'>满分 100</span></div>
+  <h3>做功20260327</h3>
+  <div class="meta"><span>截止 03月27日 12:00</span><span class="cd" data-dl="1774612800000">已逾期 254 天 22 小时</span></div>
+</article>
+<article class="card overdue" data-search="工程力学 平面特殊力系">
+  <div class="card-top"><span class="course">工程力学</span><span class='score'>满分 100</span></div>
+  <h3>平面特殊力系</h3>
+  <div class="meta"><span>截止 09月12日 19:00</span><span class="cd" data-dl="1789239600000">已逾期 85 天 15 小时</span></div>
+</article>
+<article class="card overdue" data-search="工程力学 平面任意力系（中等难度）">
+  <div class="card-top"><span class="course">工程力学</span><span class='score'>满分 100</span></div>
+  <h3>平面任意力系（中等难度）</h3>
+  <div class="meta"><span>截止 09月24日 17:15</span><span class="cd" data-dl="1790270100000">已逾期 73 天 16 小时</span></div>
+</article>
+<article class="card overdue" data-search="大学物理（一）-2 稳恒磁场作业">
+  <div class="card-top"><span class="course">大学物理（一）-2</span><span class='score'>满分 100</span></div>
+  <h3>稳恒磁场作业</h3>
+  <div class="meta"><span>截止 11月14日 11:37</span><span class="cd" data-dl="1794656220000">已逾期 22 天 22 小时</span></div>
+</article>
+<article class="card overdue" data-search="工程力学 弯曲内力作业">
+  <div class="card-top"><span class="course">工程力学</span><span class='score'>满分 100</span></div>
+  <h3>弯曲内力作业</h3>
+  <div class="meta"><span>截止 11月14日 19:00</span><span class="cd" data-dl="1794682800000">已逾期 22 天 15 小时</span></div>
+</article>
+<article class="card overdue" data-search="大学物理（一）-2 等厚干涉">
+  <div class="card-top"><span class="course">大学物理（一）-2</span><span class='score'>满分 100</span></div>
+  <h3>等厚干涉</h3>
+  <div class="meta"><span>截止 12月05日 22:00</span><span class="cd" data-dl="1796508000000">已逾期 1 天 12 小时</span></div>
+</article>
+</div>
+<h2>其他作业</h2>
+<details>
+  <summary>待批阅 / 已完成（64 项）</summary>
+  <ul id="others">
+<li data-search="C语言程序设计 第6章作业"><span class='badge'>已完成</span> C语言程序设计《第6章作业》</li>
+<li data-search="C语言程序设计 第5章循环作业"><span class='badge'>已完成</span> C语言程序设计《第5章循环作业》</li>
+<li data-search="C语言程序设计 第6次上机作业-循环程序编写"><span class='badge'>已完成</span> C语言程序设计《第6次上机作业-循环程序编写》</li>
+<li data-search="C语言程序设计 第4章作业"><span class='badge'>已完成</span> C语言程序设计《第4章作业》</li>
+<li data-search="C语言程序设计 第5次上机作业-选择程序编写"><span class='badge'>已完成</span> C语言程序设计《第5次上机作业-选择程序编写》</li>
+<li data-search="C语言程序设计 第3章作业"><span class='badge'>已完成</span> C语言程序设计《第3章作业》</li>
+<li data-search="C语言程序设计 第3次上机作业-顺序结构程序编写(2)"><span class='badge'>已完成</span> C语言程序设计《第3次上机作业-顺序结构程序编写(2)》</li>
+<li data-search="C语言程序设计 第3次上机作业-顺序结构程序编写"><span class='badge'>已完成</span> C语言程序设计《第3次上机作业-顺序结构程序编写》</li>
+<li data-search="C语言程序设计 第2次上机作业--输入输出训练"><span class='badge'>已完成</span> C语言程序设计《第2次上机作业--输入输出训练》</li>
+<li data-search="C语言程序设计 第1次上机作业--熟悉环境及简单程序编写"><span class='badge'>已完成</span> C语言程序设计《第1次上机作业--熟悉环境及简单程序编写》</li>
+<li data-search="C语言程序设计 第2章作业"><span class='badge'>已完成</span> C语言程序设计《第2章作业》</li>
+<li data-search="C语言程序设计 第1章作业"><span class='badge'>已完成</span> C语言程序设计《第1章作业》</li>
+<li data-search="大学人文教程 百日在线锦囊-专号-无限生机在我身"><span class='badge'>已完成</span> 大学人文教程《百日在线锦囊-专号-无限生机在我身》</li>
+<li data-search="大学人文教程 百日在线锦囊（60）东方神韵"><span class='badge'>已完成</span> 大学人文教程《百日在线锦囊（60）东方神韵》</li>
+<li data-search="大学人文教程 百日在线锦囊（59）游园惊梦"><span class='badge'>已完成</span> 大学人文教程《百日在线锦囊（59）游园惊梦》</li>
+<li data-search="大学人文教程 百日在线锦囊（58）-发愤著书"><span class='badge'>已完成</span> 大学人文教程《百日在线锦囊（58）-发愤著书》</li>
+<li data-search="大学人文教程 百日在线锦囊（57）审今知古"><span class='badge'>已完成</span> 大学人文教程《百日在线锦囊（57）审今知古》</li>
+<li data-search="大学人文教程 百日在线锦囊（56）殊途同归"><span class='badge'>已完成</span> 大学人文教程《百日在线锦囊（56）殊途同归》</li>
+<li data-search="大学人文教程 百日在线绵囊（55）-王国维墓志铭"><span class='badge'>已完成</span> 大学人文教程《百日在线绵囊（55）-王国维墓志铭》</li>
+<li data-search="大学人文教程 百日在线锦囊（54）生命的“博雅”"><span class='badge'>已完成</span> 大学人文教程《百日在线锦囊（54）生命的“博雅”》</li>
+<li data-search="大学人文教程 百日在线锦囊（53）正史第一部"><span class='badge'>已完成</span> 大学人文教程《百日在线锦囊（53）正史第一部》</li>
+<li data-search="大学人文教程 百日在线锦囊（52）司马光著史"><span class='badge'>已完成</span> 大学人文教程《百日在线锦囊（52）司马光著史》</li>
+<li data-search="大学人文教程 百日在线锦囊-专号-民胞物与"><span class='badge'>已完成</span> 大学人文教程《百日在线锦囊-专号-民胞物与》</li>
+<li data-search="大学人文教程 百日在线锦囊（51）醇儒的诗"><span class='badge'>已完成</span> 大学人文教程《百日在线锦囊（51）醇儒的诗》</li>
+<li data-search="大学物理(一)-1 循环过程20260526"><span class='badge'>待批阅</span> 大学物理(一)-1《循环过程20260526》</li>
+<li data-search="大学物理(一)-1 角动量守恒"><span class='badge'>待批阅</span> 大学物理(一)-1《角动量守恒》</li>
+<li data-search="大学物理（一）-2 平行膜干涉"><span class='badge'>待批阅</span> 大学物理（一）-2《平行膜干涉》</li>
+<li data-search="大学物理（一）-2 杨氏双缝干涉"><span class='badge'>待批阅</span> 大学物理（一）-2《杨氏双缝干涉》</li>
+<li data-search="大学物理（一）-2 电磁场复习"><span class='badge'>待批阅</span> 大学物理（一）-2《电磁场复习》</li>
+<li data-search="大学物理（一）-2 电磁感应"><span class='badge'>待批阅</span> 大学物理（一）-2《电磁感应》</li>
+<li data-search="大学物理（一）-2 稳恒磁场作业"><span class='badge'>待批阅</span> 大学物理（一）-2《稳恒磁场作业》</li>
+<li data-search="大学物理（一）-2 电通量（高斯定理）课后习题"><span class='badge'>待批阅</span> 大学物理（一）-2《电通量（高斯定理）课后习题》</li>
+<li data-search="大学生安全教育 大学生安全教育反诈考试"><span class='badge'>已完成</span> 大学生安全教育《大学生安全教育反诈考试》</li>
+<li data-search="大学生心理健康教育 第四章 自我意识"><span class='badge'>已完成</span> 大学生心理健康教育《第四章 自我意识》</li>
+<li data-search="大学生心理健康教育 第7章 认知爱情 切勿草率"><span class='badge'>已完成</span> 大学生心理健康教育《第7章 认知爱情 切勿草率》</li>
+<li data-search="大学生心理健康教育 关于爱情的小问题"><span class='badge'>待批阅</span> 大学生心理健康教育《关于爱情的小问题》</li>
+<li data-search="大学生心理健康教育 第10章 生命教育和危机应对"><span class='badge'>已完成</span> 大学生心理健康教育《第10章 生命教育和危机应对》</li>
+<li data-search="大学生心理健康教育 第5章 章节测验"><span class='badge'>已完成</span> 大学生心理健康教育《第5章 章节测验》</li>
+<li data-search="大学生心理健康教育 第二章 常见心理困扰"><span class='badge'>已完成</span> 大学生心理健康教育《第二章 常见心理困扰》</li>
+<li data-search="大学生心理健康教育 第一讲 大学生心理健康概述及心理咨询"><span class='badge'>已完成</span> 大学生心理健康教育《第一讲 大学生心理健康概述及心理咨询》</li>
+<li data-search="实验十  基于冷却法的金属比热容的测量2026 比热容预习测试题"><span class='badge'>已完成</span> 实验十  基于冷却法的金属比热容的测量2026《比热容预习测试题》</li>
+<li data-search="实验十六   静电场的模拟（2026年） 静电场的模拟预习测试题"><span class='badge'>已完成</span> 实验十六   静电场的模拟（2026年）《静电场的模拟预习测试题》</li>
+<li data-search="工程力学 基本变形课堂测试"><span class='badge'>已完成</span> 工程力学《基本变形课堂测试》</li>
+<li data-search="工程力学 弯曲变形作业（客观题）"><span class='badge'>已完成</span> 工程力学《弯曲变形作业（客观题）》</li>
+<li data-search="工程力学 弯曲应力作业.ti"><span class='badge'>已完成</span> 工程力学《弯曲应力作业.ti》</li>
+<li data-search="工程力学 第二章 拉压剪切作业(新)"><span class='badge'>待批阅</span> 工程力学《第二章 拉压剪切作业(新)》</li>
+<li data-search="工程力学 第三章 扭转 作业"><span class='badge'>已完成</span> 工程力学《第三章 扭转 作业》</li>
+<li data-search="工程力学 第二章 拉压作业(新)"><span class='badge'>已完成</span> 工程力学《第二章 拉压作业(新)》</li>
+<li data-search="工程力学 画受力图"><span class='badge'>待批阅</span> 工程力学《画受力图》</li>
+<li data-search="新时代大学生劳动教育3（实践）2026-2027-1 反诈宣传视频"><span class='badge'>已完成</span> 新时代大学生劳动教育3（实践）2026-2027-1《反诈宣传视频》</li>
+<li data-search="新能源汽车原理与构造 第一次大作业"><span class='badge'>待批阅</span> 新能源汽车原理与构造《第一次大作业》</li>
+<li data-search="新能源汽车原理与构造 第二次大作业"><span class='badge'>待批阅</span> 新能源汽车原理与构造《第二次大作业》</li>
+<li data-search="新能源汽车工程导论 作业九20251209"><span class='badge'>已完成</span> 新能源汽车工程导论《作业九20251209》</li>
+<li data-search="新能源汽车工程导论 作业八20251206"><span class='badge'>已完成</span> 新能源汽车工程导论《作业八20251206》</li>
+<li data-search="新能源汽车工程导论 作业七20251206"><span class='badge'>已完成</span> 新能源汽车工程导论《作业七20251206》</li>
+<li data-search="新能源汽车工程导论 作业六20251201"><span class='badge'>已完成</span> 新能源汽车工程导论《作业六20251201》</li>
+<li data-search="新能源汽车工程导论 作业四（4）20251127"><span class='badge'>已完成</span> 新能源汽车工程导论《作业四（4）20251127》</li>
+<li data-search="新能源汽车工程导论 作业四（3）20251127"><span class='badge'>已完成</span> 新能源汽车工程导论《作业四（3）20251127》</li>
+<li data-search="新能源汽车工程导论 作业四（2）20251121"><span class='badge'>已完成</span> 新能源汽车工程导论《作业四（2）20251121》</li>
+<li data-search="新能源汽车工程导论 作业四（1）20251113"><span class='badge'>已完成</span> 新能源汽车工程导论《作业四（1）20251113》</li>
+<li data-search="新能源汽车工程导论 作业三20251030"><span class='badge'>已完成</span> 新能源汽车工程导论《作业三20251030》</li>
+<li data-search="新能源汽车工程导论 作业二20251028"><span class='badge'>已完成</span> 新能源汽车工程导论《作业二20251028》</li>
+<li data-search="新能源汽车工程导论 作业一20251010"><span class='badge'>已完成</span> 新能源汽车工程导论《作业一20251010》</li>
+<li data-search="电子实习（二） 电子实习报告第一版"><span class='badge'>待批阅</span> 电子实习（二）《电子实习报告第一版》</li>
+  </ul>
+</details>
+<footer>数据来自学习通只读巡检 · 打开页面看到的是最近一次巡检结果<br>把本页“添加到主屏幕”，就像装了一个 App</footer>
+<script>
+const q = document.getElementById('q');
+q.addEventListener('input', () => {
+  const v = q.value.trim();
+  document.querySelectorAll('[data-search]').forEach(el => {
+    el.classList.toggle('hidden', v && !el.dataset.search.includes(v));
+  });
+});
+function tick() {
+  const now = Date.now();
+  document.querySelectorAll('.cd[data-dl]').forEach(el => {
+    const dl = +el.dataset.dl;
+    if (!dl) return;
+    let s = Math.floor((dl - now) / 1000);
+    const over = s < 0; if (over) s = -s;
+    const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+    el.textContent = (over ? '已逾期 ' : '还剩 ') + (d >= 1 ? d + ' 天 ' + h + ' 小时' : h + ' 小时 ' + m + ' 分');
+  });
+}
+tick(); setInterval(tick, 60000);
+</script>
+</body>
+</html>
