@@ -7,9 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="作业看板">
+<meta name="apple-mobile-web-app-title" content="学习看板">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
-<title>学习通作业看板</title>
+<title>学习通综合看板</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root { --bg:#f5f6fa; --card:#fff; --text:#1c2333; --sub:#6b7280; --line:#e5e7eb;
@@ -17,11 +17,18 @@
   --yellow:#a16207; --yellow-bg:#fef9e2; --green:#16a34a; --accent:#4f7cff; }
 @media (prefers-color-scheme: dark) { :root { --bg:#12141a; --card:#1d2027; --text:#eceef2;
   --sub:#9aa1ad; --line:#2c2f36; --red-bg:#3a2326; --amber-bg:#38301f; --yellow-bg:#35321d; } }
+html { scroll-behavior: smooth; }
 body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   background: var(--bg); color: var(--text); padding: 16px 14px 40px; max-width: 640px; margin: 0 auto; }
 header h1 { font-size: 22px; }
 header .upd { color: var(--sub); font-size: 13px; margin-top: 4px; }
-.stats { display: flex; gap: 8px; margin: 14px 0; }
+nav { position: sticky; top: 0; z-index: 9; display: flex; gap: 6px; overflow-x: auto;
+  padding: 10px 0; background: var(--bg); scrollbar-width: none; }
+nav::-webkit-scrollbar { display: none; }
+nav a { flex: 0 0 auto; text-decoration: none; color: var(--text); font-size: 14px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 6px 13px; }
+nav a:active { border-color: var(--accent); color: var(--accent); }
+.stats { display: flex; gap: 8px; margin: 6px 0 14px; }
 .stat { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
   padding: 10px 0; text-align: center; }
 .stat b { display: block; font-size: 20px; }
@@ -29,44 +36,132 @@ header .upd { color: var(--sub); font-size: 13px; margin-top: 4px; }
 .stat.danger b { color: var(--red); }
 .stat.warn b { color: var(--amber); }
 #q { width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px;
-  background: var(--card); color: var(--text); font-size: 15px; margin-bottom: 14px; }
-h2 { font-size: 16px; margin: 18px 0 10px; }
+  background: var(--card); color: var(--text); font-size: 15px; margin-bottom: 6px; }
+h2 { font-size: 16px; margin: 22px 0 10px; scroll-margin-top: 64px; }
+h2.subh { font-size: 14px; margin: 14px 0 8px; color: var(--sub); }
+h2 .sub { font-size: 12px; color: var(--sub); font-weight: 400; }
 .card { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--green);
   border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
 .card.overdue { border-left-color: var(--red); background: var(--red-bg); }
 .card.urgent { border-left-color: var(--red); }
 .card.soon { border-left-color: var(--amber); background: var(--amber-bg); }
 .card.near { border-left-color: var(--yellow); }
+.card.note { border-left-color: var(--accent); }
 .card-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--sub); }
 .card h3 { font-size: 16px; margin: 5px 0 7px; font-weight: 600; }
-.card .meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--sub); }
+.card .body { font-size: 14px; line-height: 1.65; color: var(--text); }
+.card .meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--sub); }
 .card .cd { font-weight: 700; color: var(--text); }
 .card.overdue .cd { color: var(--red); }
 .card.urgent .cd { color: var(--red); }
 .card.soon .cd { color: var(--amber); }
-.empty { color: var(--sub); padding: 12px 0; }
-details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.empty { color: var(--sub); padding: 8px 0 4px; }
+details.block { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 14px; margin-bottom: 10px; }
 details summary { cursor: pointer; font-size: 15px; padding: 4px 0; }
 details ul { list-style: none; margin-top: 8px; }
-details li { padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
+details li { padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; word-break: break-all; }
+details li a { color: var(--accent); text-decoration: none; }
 .badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 99px;
   background: var(--bg); border: 1px solid var(--line); color: var(--sub); }
+.badge.st { color: var(--text); font-weight: 600; }
+.dim { color: var(--sub); font-size: 12px; }
+.grow { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 11px 14px; margin-bottom: 10px; }
+.gmain { display: flex; justify-content: space-between; align-items: baseline; }
+.gcourse { font-size: 15px; font-weight: 600; }
+.gtotal { font-size: 22px; color: var(--accent); }
+.gtotal.dim { color: var(--sub); }
+.gsub { font-size: 12px; color: var(--sub); margin-top: 3px; }
+.cblock { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 11px 14px; margin-bottom: 10px; }
+.chead { display: flex; justify-content: space-between; align-items: baseline; }
+.cprog { font-size: 12px; color: var(--sub); }
+.bar { height: 8px; background: var(--line); border-radius: 99px; margin: 9px 0; overflow: hidden; }
+.barin { height: 100%; background: var(--green); border-radius: 99px; }
+.clist { list-style: none; font-size: 13px; color: var(--sub); columns: 2; column-gap: 18px; }
+.clist li { padding: 2px 0; break-inside: avoid; }
 footer { color: var(--sub); font-size: 12px; text-align: center; margin-top: 26px; line-height: 1.7; }
 .hidden { display: none !important; }
 </style>
 </head>
 <body>
 <header>
-  <h1>📚 学习通作业看板</h1>
-  <p class="upd">更新于 2026-12-07 10:04（每天 08:00 / 20:00 自动巡检更新）</p>
+  <h1>📚 学习通综合看板</h1>
+  <p class="upd">更新于 2026-12-07 10:42（每天 08:00 / 20:00 自动巡检更新）</p>
 </header>
+<nav>
+  <a href="#overview">总览</a><a href="#homework">作业</a><a href="#exams">考试</a>
+  <a href="#notices">通知</a><a href="#grades">成绩</a><a href="#chapters">章节</a>
+  <a href="#materials">资料</a><a href="#discussions">讨论</a>
+</nav>
+<input id="q" type="search" placeholder="搜索课程、作业或文件…">
+
+<h2 id="overview">总览</h2>
 <section class="stats">
-  <div class="stat"><b>6</b><span>待提交</span></div>
+  <div class="stat"><b>6</b><span>待提交作业</span></div>
   <div class="stat danger"><b>6</b><span>已逾期</span></div>
   <div class="stat warn"><b>0</b><span>24 小时内截止</span></div>
+  <div class="stat"><b>160</b><span>课件文件</span></div>
 </section>
-<input id="q" type="search" placeholder="搜索课程或作业…">
-<h2>待提交</h2>
+<h2 class="subh">近期考试</h2>
+<div>
+<article class="card " data-search="大学生实验室准入教育 实验室安全准入教育考试">
+  <div class="card-top"><span class="course">大学生实验室准入教育</span></div>
+  <h3>实验室安全准入教育考试</h3>
+  <div class="meta"><span>10月25日 00:00 至 12月12日 00:00</span><span class="badge st">已完成&amp;nb</span></div>
+</article>
+<article class="card " data-search="中华民族共同体概论（2026春） 期末考试试卷2026">
+  <div class="card-top"><span class="course">中华民族共同体概论（2026春）</span></div>
+  <h3>期末考试试卷2026</h3>
+  <div class="meta"><span>04月12日 09:00 至 06月15日 23:59</span><span class="badge st">已完成&amp;nb</span></div>
+</article>
+<article class="card " data-search="大学人文教程 2026《大学人文教程》...">
+  <div class="card-top"><span class="course">大学人文教程</span></div>
+  <h3>2026《大学人文教程》...</h3>
+  <div class="meta"><span>06月12日 16:05 至 06月12日 17:05</span><span class="badge st">已完成&amp;nb</span></div>
+</article>
+<article class="card " data-search="公共日语 公共日语">
+  <div class="card-top"><span class="course">公共日语</span></div>
+  <h3>公共日语</h3>
+  <div class="meta"><span>10月13日 00:00 至 12月18日 23:59</span><span class="badge st">已完成&amp;nb</span></div>
+</article>
+<article class="card " data-search="俄国近代思想史 俄国近代思想史">
+  <div class="card-top"><span class="course">俄国近代思想史</span></div>
+  <h3>俄国近代思想史</h3>
+  <div class="meta"><span>10月13日 00:00 至 12月18日 23:59</span><span class="badge st">已完成&amp;nb</span></div>
+</article>
+</div>
+<h2 class="subh">最新课程通知</h2>
+<div>
+<article class="card note" data-search="工程力学 课程须知">
+  <div class="card-top"><span class="course">工程力学</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-08-31 16:37 至 2028-08-31 16:37 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： …</p>
+</article>
+<article class="card note" data-search="马克思主义基本原理（2026秋） 课程须知">
+  <div class="card-top"><span class="course">马克思主义基本原理（2026秋）</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：25% 按…</p>
+</article>
+<article class="card note" data-search="实验十六   静电场的模拟（2026年） 课程须知">
+  <div class="card-top"><span class="course">实验十六   静电场的模拟（2026年）</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：25% 按…</p>
+</article>
+<article class="card note" data-search="大学物理（一）-2 课程须知">
+  <div class="card-top"><span class="course">大学物理（一）-2</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-10-24 08:10 至 2028-10-24 08:10 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： …</p>
+</article>
+<article class="card note" data-search="公共日语 课程须知">
+  <div class="card-top"><span class="course">公共日语</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-10-13 00:00 至 2026-12-18 23:59 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考试时间： …</p>
+</article>
+</div>
+
+<h2 id="homework">作业</h2>
 <div id="todo">
 <article class="card overdue" data-search="大学物理(一)-1 做功20260327">
   <div class="card-top"><span class="course">大学物理(一)-1</span><span class='score'>满分 100</span></div>
@@ -81,12 +176,12 @@ footer { color: var(--sub); font-size: 12px; text-align: center; margin-top: 26p
 <article class="card overdue" data-search="工程力学 平面任意力系（中等难度）">
   <div class="card-top"><span class="course">工程力学</span><span class='score'>满分 100</span></div>
   <h3>平面任意力系（中等难度）</h3>
-  <div class="meta"><span>截止 09月24日 17:15</span><span class="cd" data-dl="1790270100000">已逾期 73 天 16 小时</span></div>
+  <div class="meta"><span>截止 09月24日 17:15</span><span class="cd" data-dl="1790270100000">已逾期 73 天 17 小时</span></div>
 </article>
 <article class="card overdue" data-search="大学物理（一）-2 稳恒磁场作业">
   <div class="card-top"><span class="course">大学物理（一）-2</span><span class='score'>满分 100</span></div>
   <h3>稳恒磁场作业</h3>
-  <div class="meta"><span>截止 11月14日 11:37</span><span class="cd" data-dl="1794656220000">已逾期 22 天 22 小时</span></div>
+  <div class="meta"><span>截止 11月14日 11:37</span><span class="cd" data-dl="1794656220000">已逾期 22 天 23 小时</span></div>
 </article>
 <article class="card overdue" data-search="工程力学 弯曲内力作业">
   <div class="card-top"><span class="course">工程力学</span><span class='score'>满分 100</span></div>
@@ -99,9 +194,8 @@ footer { color: var(--sub); font-size: 12px; text-align: center; margin-top: 26p
   <div class="meta"><span>截止 12月05日 22:00</span><span class="cd" data-dl="1796508000000">已逾期 1 天 12 小时</span></div>
 </article>
 </div>
-<h2>其他作业</h2>
-<details>
-  <summary>待批阅 / 已完成（64 项）</summary>
+<details class="block">
+  <summary>待批阅 / 已完成（65 项）</summary>
   <ul id="others">
 <li data-search="C语言程序设计 第6章作业"><span class='badge'>已完成</span> C语言程序设计《第6章作业》</li>
 <li data-search="C语言程序设计 第5章循环作业"><span class='badge'>已完成</span> C语言程序设计《第5章循环作业》</li>
@@ -129,6 +223,7 @@ footer { color: var(--sub); font-size: 12px; text-align: center; margin-top: 26p
 <li data-search="大学人文教程 百日在线锦囊（51）醇儒的诗"><span class='badge'>已完成</span> 大学人文教程《百日在线锦囊（51）醇儒的诗》</li>
 <li data-search="大学物理(一)-1 循环过程20260526"><span class='badge'>待批阅</span> 大学物理(一)-1《循环过程20260526》</li>
 <li data-search="大学物理(一)-1 角动量守恒"><span class='badge'>待批阅</span> 大学物理(一)-1《角动量守恒》</li>
+<li data-search="大学物理（一）-2 单缝衍射"><span class='badge'>待批阅</span> 大学物理（一）-2《单缝衍射》</li>
 <li data-search="大学物理（一）-2 平行膜干涉"><span class='badge'>待批阅</span> 大学物理（一）-2《平行膜干涉》</li>
 <li data-search="大学物理（一）-2 杨氏双缝干涉"><span class='badge'>待批阅</span> 大学物理（一）-2《杨氏双缝干涉》</li>
 <li data-search="大学物理（一）-2 电磁场复习"><span class='badge'>待批阅</span> 大学物理（一）-2《电磁场复习》</li>
@@ -169,6 +264,364 @@ footer { color: var(--sub); font-size: 12px; text-align: center; margin-top: 26p
 <li data-search="电子实习（二） 电子实习报告第一版"><span class='badge'>待批阅</span> 电子实习（二）《电子实习报告第一版》</li>
   </ul>
 </details>
+
+<h2 id="exams">考试</h2>
+<div>
+<article class="card " data-search="大学生实验室准入教育 实验室安全准入教育考试">
+  <div class="card-top"><span class="course">大学生实验室准入教育</span></div>
+  <h3>实验室安全准入教育考试</h3>
+  <div class="meta"><span>10月25日 00:00 至 12月12日 00:00</span><span class="badge st">已完成&amp;nb</span></div>
+</article>
+<article class="card " data-search="中华民族共同体概论（2026春） 期末考试试卷2026">
+  <div class="card-top"><span class="course">中华民族共同体概论（2026春）</span></div>
+  <h3>期末考试试卷2026</h3>
+  <div class="meta"><span>04月12日 09:00 至 06月15日 23:59</span><span class="badge st">已完成&amp;nb</span></div>
+</article>
+<article class="card " data-search="大学人文教程 2026《大学人文教程》...">
+  <div class="card-top"><span class="course">大学人文教程</span></div>
+  <h3>2026《大学人文教程》...</h3>
+  <div class="meta"><span>06月12日 16:05 至 06月12日 17:05</span><span class="badge st">已完成&amp;nb</span></div>
+</article>
+<article class="card " data-search="公共日语 公共日语">
+  <div class="card-top"><span class="course">公共日语</span></div>
+  <h3>公共日语</h3>
+  <div class="meta"><span>10月13日 00:00 至 12月18日 23:59</span><span class="badge st">已完成&amp;nb</span></div>
+</article>
+<article class="card " data-search="俄国近代思想史 俄国近代思想史">
+  <div class="card-top"><span class="course">俄国近代思想史</span></div>
+  <h3>俄国近代思想史</h3>
+  <div class="meta"><span>10月13日 00:00 至 12月18日 23:59</span><span class="badge st">已完成&amp;nb</span></div>
+</article>
+<article class="card " data-search="吉利企业文化 25-26学年吉利企业文化...">
+  <div class="card-top"><span class="course">吉利企业文化</span></div>
+  <h3>25-26学年吉利企业文化...</h3>
+  <div class="meta"><span>11月16日 20:00 至 11月16日 23:00</span><span class="badge st">已完成&amp;nb</span></div>
+</article>
+<article class="card " data-search="吉利企业文化 25-26学年职业能力测评">
+  <div class="card-top"><span class="course">吉利企业文化</span></div>
+  <h3>25-26学年职业能力测评</h3>
+  <div class="meta"><span>11月16日 20:00 至 11月16日 22:00</span><span class="badge st">已完成&amp;nb</span></div>
+</article>
+</div>
+
+<h2 id="notices">通知 <span class="sub">课程须知与公告</span></h2>
+<div>
+<article class="card note" data-search="工程力学 课程须知">
+  <div class="card-top"><span class="course">工程力学</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-08-31 16:37 至 2028-08-31 16:37 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：15% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分 章节学习次数：10% 章节</p>
+</article>
+<article class="card note" data-search="马克思主义基本原理（2026秋） 课程须知">
+  <div class="card-top"><span class="course">马克思主义基本原理（2026秋）</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：25% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分 课程说明： &amp;nbsp;《马克思主义基本原理概论》课程是根据《中共中央国务院关于进一步加强和改进大学生思想政治教育的意见》精神，按照《中共中央宣传部教育部关于进一步加强和改</p>
+</article>
+<article class="card note" data-search="实验十六   静电场的模拟（2026年） 课程须知">
+  <div class="card-top"><span class="course">实验十六   静电场的模拟（2026年）</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：25% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分</p>
+</article>
+<article class="card note" data-search="大学物理（一）-2 课程须知">
+  <div class="card-top"><span class="course">大学物理（一）-2</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-10-24 08:10 至 2028-10-24 08:10 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：25% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分</p>
+</article>
+<article class="card note" data-search="公共日语 课程须知">
+  <div class="card-top"><span class="course">公共日语</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-10-13 00:00 至 2026-12-18 23:59 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考试时间： 公共日语：2026-10-13 至 2026-12-18 完成90%任务点可参加考试 考核标准： 章节任务点：25% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：30% 按所有章节测验类型任务点的平均分计分 考试：40% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分 阅读：5% 按阅读课程章节、资料中阅读材料的时长计分，总时长达到60分钟为满分，阅读材料包括专题、文档、图书、</p>
+</article>
+<article class="card note" data-search="俄国近代思想史 课程须知">
+  <div class="card-top"><span class="course">俄国近代思想史</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-10-13 00:00 至 2026-12-18 23:59 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考试时间： 俄国近代思想史：2026-10-13 至 2026-12-18 完成90%任务点可参加考试 考核标准： 章节任务点：25% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：30% 按所有章节测验类型任务点的平均分计分 考试：40% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分 阅读：5% 按阅读课程章节、资料中阅读材料的时长计分，总时长达到60分钟为满分，阅读材料包括专题、文档、</p>
+</article>
+<article class="card note" data-search="大学生职业核心能力 课程须知">
+  <div class="card-top"><span class="course">大学生职业核心能力</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 考核标准： 分组任务（PBL）：30% 按分组任务的平均分计分 签到：30% 按出勤率计分，出勤率等于(出勤次数/签到总数），出勤率低于0%，签到权重成绩计为 0 分 课程积分：40% 参与投票、问卷、抢答、选人、讨论、随堂练习等课程活动可以获得相应分数，积分达300分为满分</p>
+</article>
+<article class="card note" data-search="马克思主义基本原理 课程须知">
+  <div class="card-top"><span class="course">马克思主义基本原理</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-09-15 10:17 至 2028-09-15 10:17 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：25% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分</p>
+</article>
+<article class="card note" data-search="电子实习（二） 课程须知">
+  <div class="card-top"><span class="course">电子实习（二）</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-09-10 08:36 至 2028-09-10 08:36 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：15% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分 章节学习次数：10% 章节</p>
+</article>
+<article class="card note" data-search="新能源汽车原理与构造 课程须知">
+  <div class="card-top"><span class="course">新能源汽车原理与构造</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 考核标准： 章节任务点：10% 按视频，音频类型任务点的完成个数计分，全部完成得满分 作业：30% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 签到：10% 按出勤率计分，出勤率等于(出勤次数/签到总数），出勤率低于30%，签到权重成绩计为 0 分 课程积分：20% 参与投票、问卷、抢答、选人、讨论、随堂练习等课程活动可以获得相应分数，积分达140分为满分 实验：30%</p>
+</article>
+<article class="card note" data-search="电工电子学 课程须知">
+  <div class="card-top"><span class="course">电工电子学</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-09-01 12:13 至 2028-09-01 12:13 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：25% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分</p>
+</article>
+<article class="card note" data-search="形势与政策-3 课程须知">
+  <div class="card-top"><span class="course">形势与政策-3</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-08-31 13:58 至 2028-08-31 13:58 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：15% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分 章节学习次数：10% 章节</p>
+</article>
+<article class="card note" data-search="大学英语3 课程须知">
+  <div class="card-top"><span class="course">大学英语3</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-08-29 15:56 至 2028-08-29 15:56 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：25% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分</p>
+</article>
+<article class="card note" data-search="新时代大学生劳动教育3（实践）2026-2027-1 课程须知">
+  <div class="card-top"><span class="course">新时代大学生劳动教育3（实践）2026-2027-1</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-07-01 18:03 至 2027-03-01 18:03 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：15% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分 章节学习次数：10% 章节</p>
+</article>
+<article class="card note" data-search="认识实习 课程须知">
+  <div class="card-top"><span class="course">认识实习</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 课程积分：10% 参与投票、问卷、抢答、选人、讨论、随堂练习等课程活动可以获得相应分数，积分达300分为满分 章节学习次数：30% 章节学习次数 150.0次为满分</p>
+</article>
+<article class="card note" data-search="实验十  基于冷却法的金属比热容的测量2026 课程须知">
+  <div class="card-top"><span class="course">实验十  基于冷却法的金属比热容的测量2026</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：25% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分</p>
+</article>
+<article class="card note" data-search="国家安全教育 课程须知">
+  <div class="card-top"><span class="course">国家安全教育</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-04-07 21:06 至 2028-04-07 21:06 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：15% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分 章节学习次数：10% 章节</p>
+</article>
+<article class="card note" data-search="大学物理(一)-1 课程须知">
+  <div class="card-top"><span class="course">大学物理(一)-1</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-03-18 16:08 至 2028-03-18 16:08 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：25% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分</p>
+</article>
+<article class="card note" data-search="中华民族共同体概论（2026春） 课程须知">
+  <div class="card-top"><span class="course">中华民族共同体概论（2026春）</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 考试时间： 期末考试试卷2026：2026-04-12 至 2026-06-15 完成95%任务点可参加考试 考核标准： 章节任务点：35% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：15% 按所有章节测验类型任务点的平均分计分 考试：50% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分</p>
+</article>
+<article class="card note" data-search="体育2 课程须知">
+  <div class="card-top"><span class="course">体育2</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-03-10 10:40 至 2028-03-10 10:40 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：15% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分 章节学习次数：10% 章节</p>
+</article>
+<article class="card note" data-search="大学生安全教育 课程须知">
+  <div class="card-top"><span class="course">大学生安全教育</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-03-09 08:05 至 2028-03-09 08:05 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：15% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分 章节学习次数：10% 章节</p>
+</article>
+<article class="card note" data-search="思想道德与法治 课程须知">
+  <div class="card-top"><span class="course">思想道德与法治</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-03-04 10:57 至 2028-03-04 10:57 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：15% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分 章节学习次数：10% 章节</p>
+</article>
+<article class="card note" data-search="大学人文教程 课程须知">
+  <div class="card-top"><span class="course">大学人文教程</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 考试时间： 2026《大学人文教程》线上测试（开卷）：2026-06-12 至 2026-06-12 考核标准： 章节任务点：25% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：5% 按所有章节测验类型任务点的平均分计分 作业：20% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：25% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分 签到：10% 按出勤率计分，出勤率等于(出勤次数/签到总数），出勤率低于</p>
+</article>
+<article class="card note" data-search="C语言程序设计 课程须知">
+  <div class="card-top"><span class="course">C语言程序设计</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-03-02 10:59 至 2028-03-02 10:59 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 作业：65% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 签到：30% 按出勤率计分，出勤率等于(出勤次数/签到总数），出勤率低于0%，签到权重成绩计为 0 分 章节学习次数：5% 章节学习次数 300.0次为满分</p>
+</article>
+<article class="card note" data-search="大学英语2 课程须知">
+  <div class="card-top"><span class="course">大学英语2</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2026-02-27 19:16 至 2028-02-27 19:16 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 章节任务点：5% 按视频，音频类型任务点的完成个数计分，全部完成得满分 签到：15% 按出勤率计分，出勤率等于(出勤次数/签到总数），出勤率低于0%，签到权重成绩计为 0 分 课程积分：70% 参与投票、问卷、抢答、选人、讨论、随堂练习等课程活动可以获得相应分数，积分达135分为满分 章节学习次数：10% 章节学习次数 90.0次为满分</p>
+</article>
+<article class="card note" data-search="吉利企业文化 课程须知">
+  <div class="card-top"><span class="course">吉利企业文化</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 考试时间： 25-26学年吉利企业文化测评：2026-11-16 至 2026-11-16 25-26学年职业能力测评：2026-11-16 至 2026-11-16 考核标准： 章节任务点：60% 按视频，音频类型任务点的完成个数计分，全部完成得满分 讨论：10% 发表一个话题累计2.0分，回复一个话题累计2.0分，（同一话题下多次回复不重复得分），获得一个赞累计1.0分，最高分100分 章节学习次数：30% 章节学习次数 200.0次为满分</p>
+</article>
+<article class="card note" data-search="焊条电弧焊技能基础训练 课程须知">
+  <div class="card-top"><span class="course">焊条电弧焊技能基础训练</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：15% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分 章节学习次数：10% 章节学习次数 300.0次为满分</p>
+</article>
+<article class="card note" data-search="2026全国大学生AI答题实践竞赛 课程须知">
+  <div class="card-top"><span class="course">2026全国大学生AI答题实践竞赛</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 考核标准： 章节任务点：25% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：30% 按所有章节测验类型任务点的平均分计分 考试：40% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分 阅读：5% 按阅读课程章节、资料中阅读材料的时长计分，总时长达到60分钟为满分，阅读材料包括专题、文档、图书、笔记、期刊</p>
+</article>
+<article class="card note" data-search="汽车类竞赛 课程须知">
+  <div class="card-top"><span class="course">汽车类竞赛</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：15% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分 章节学习次数：10% 章节学习次数 300.0次为满分</p>
+</article>
+<article class="card note" data-search="中国近现代史纲要周二周六 课程须知">
+  <div class="card-top"><span class="course">中国近现代史纲要周二周六</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：25% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分</p>
+</article>
+<article class="card note" data-search="计算机基础上机课 课程须知">
+  <div class="card-top"><span class="course">计算机基础上机课</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：25% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分</p>
+</article>
+<article class="card note" data-search="大学生实验室准入教育 课程须知">
+  <div class="card-top"><span class="course">大学生实验室准入教育</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2025-10-24 12:48 至 2027-10-24 12:48 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考试时间： 实验室安全准入教育考试：2025-10-25 至 2025-12-12 完成100%任务点可参加考试 考核标准： 章节任务点：20% 按视频，音频类型任务点的完成个数计分，全部完成得满分 考试：60% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分 章节学习次数：10% 章节学习次数 5.0次为满分 阅读：10% 按阅读课程章节、资料中阅读材料的时长计分，总时长达到5分钟为满分，阅读材料包括专题、</p>
+</article>
+<article class="card note" data-search="开学第一课--拥抱成长，点亮“心”灯 课程须知">
+  <div class="card-top"><span class="course">开学第一课--拥抱成长，点亮“心”灯</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2025-10-15 16:15 至 2027-10-15 16:15 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 章节任务点：100% 按视频，音频类型任务点的完成个数计分，全部完成得满分</p>
+</article>
+<article class="card note" data-search="工程图学及CAD（一）-1 课程须知">
+  <div class="card-top"><span class="course">工程图学及CAD（一）-1</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2025-10-20 13:07 至 2027-10-20 13:07 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：15% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分 章节学习次数：10% 章节</p>
+</article>
+<article class="card note" data-search="军事理论课 课程须知">
+  <div class="card-top"><span class="course">军事理论课</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：15% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分 章节学习次数：10% 章节学习次数 300.0次为满分</p>
+</article>
+<article class="card note" data-search="高等数学1 课程须知">
+  <div class="card-top"><span class="course">高等数学1</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 考核标准： 章节任务点：40% 按视频，音频类型任务点的完成个数计分，全部完成得满分 章节测验：20% 按所有章节测验类型任务点的平均分计分 作业：15% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 考试：15% 按在线考试的平均分计分。如设置考试明细分配，则按（按班级发放的考试成绩*权重占比＋按人发放的考试成绩)/(1＋按人发放的考试数量）或按班级发放的考试成绩*权重占比计分 章节学习次数：10% 章节学习次数 300.0次为满分</p>
+</article>
+<article class="card note" data-search="大学英语1 课程须知">
+  <div class="card-top"><span class="course">大学英语1</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2025-09-18 22:05 至 2027-09-18 22:05 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 章节任务点：2% 按视频，音频类型任务点的完成个数计分，全部完成得满分 签到：15% 按出勤率计分，出勤率等于(出勤次数/签到总数），出勤率低于0%，签到权重成绩计为 0 分 课程积分：78% 参与投票、问卷、抢答、选人、讨论、随堂练习等课程活动可以获得相应分数，积分达115分为满分 讨论：5% 发表一个话题累计0.0分，回复一个话题累计50.0分，（同一话题下多次回复不重复得分），获得一个赞累计0.0分，最高分100分</p>
+</article>
+<article class="card note" data-search="大学生心理健康教育 课程须知">
+  <div class="card-top"><span class="course">大学生心理健康教育</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2025-09-05 10:56 至 2027-09-05 10:56 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 章节任务点：4% 按视频，音频类型任务点的完成个数计分，全部完成得满分 作业：12% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 分组任务（PBL）：60% 按分组任务的平均分计分 签到：12% 按出勤率计分，出勤率等于(出勤次数/签到总数），出勤率低于0%，签到权重成绩计为 0 分 课程积分：12% 参与投票、问卷、抢答、选人、讨论、随堂练习等课程活动可以获得相应分数，积分达50分为满分</p>
+</article>
+<article class="card note" data-search="新能源汽车工程导论 课程须知">
+  <div class="card-top"><span class="course">新能源汽车工程导论</span></div>
+  <h3>课程须知</h3>
+  <p class="body">温馨提示：请同学们务必知晓课程安排，合理规划学习进度。系统会按日复核学习结果数据，异常学习数据将被自动回退为未完成状态。 开课时间： 2025-08-30 08:06 至 2027-08-30 08:06 超过课程开课时间，任务点无法完成，作业、章节、测验不支持作答 考核标准： 作业：40% 按在线作业的平均分计分。如设置作业明细分配，则按（按班级发放的作业成绩*权重占比＋按人发放的作业成绩)/(1＋按人发放的作业数量）或按班级发放的作业成绩*权重占比计分 签到：30% 按出勤率计分，出勤率等于(出勤次数/签到总数），出勤率低于0%，签到权重成绩计为 0 分 讨论：15% 发表一个话题累计10.0分，回复一个话题累计10.0分，（同一话题下多次回复不重复得分），获得一个赞累计1.0分，最高分100分 章节学习次数：15% 章节学习次数 10.0次为满分</p>
+</article>
+</div>
+
+<h2 id="grades">成绩 <span class="sub">综合成绩与作业批阅进度</span></h2>
+<div>
+<div class='grow' data-search="C语言程序设计"><div class='gmain'><span class='gcourse'>C语言程序设计</span><b class='gtotal dim'>—</b></div><div class='gsub'></div><div class='gsub'>作业已批阅 12 · 待批阅 0 · 未交 0</div></div>
+<div class='grow' data-search="大学人文教程"><div class='gmain'><span class='gcourse'>大学人文教程</span><b class='gtotal dim'>—</b></div><div class='gsub'></div><div class='gsub'>作业已批阅 12 · 待批阅 0 · 未交 0</div></div>
+<div class='grow' data-search="大学物理(一)-1"><div class='gmain'><span class='gcourse'>大学物理(一)-1</span><b class='gtotal dim'>—</b></div><div class='gsub'></div><div class='gsub'>作业已批阅 0 · 待批阅 2 · 未交 1</div></div>
+<div class='grow' data-search="大学物理（一）-2"><div class='gmain'><span class='gcourse'>大学物理（一）-2</span><b class='gtotal dim'>—</b></div><div class='gsub'></div><div class='gsub'>作业已批阅 0 · 待批阅 7 · 未交 2</div></div>
+<div class='grow' data-search="大学生心理健康教育"><div class='gmain'><span class='gcourse'>大学生心理健康教育</span><b class='gtotal dim'>—</b></div><div class='gsub'></div><div class='gsub'>作业已批阅 6 · 待批阅 1 · 未交 0</div></div>
+<div class='grow' data-search="实验十  基于冷却法的金属比热容的测量2026"><div class='gmain'><span class='gcourse'>实验十  基于冷却法的金属比热容的测量2026</span><b class='gtotal dim'>—</b></div><div class='gsub'></div><div class='gsub'>作业已批阅 1 · 待批阅 0 · 未交 0</div></div>
+<div class='grow' data-search="实验十六   静电场的模拟（2026年）"><div class='gmain'><span class='gcourse'>实验十六   静电场的模拟（2026年）</span><b class='gtotal dim'>—</b></div><div class='gsub'></div><div class='gsub'>作业已批阅 1 · 待批阅 0 · 未交 0</div></div>
+<div class='grow' data-search="工程力学"><div class='gmain'><span class='gcourse'>工程力学</span><b class='gtotal dim'>—</b></div><div class='gsub'></div><div class='gsub'>作业已批阅 2 · 待批阅 2 · 未交 3</div></div>
+<div class='grow' data-search="新时代大学生劳动教育3（实践）2026-2027-1"><div class='gmain'><span class='gcourse'>新时代大学生劳动教育3（实践）2026-2027-1</span><b class='gtotal dim'>—</b></div><div class='gsub'></div><div class='gsub'>作业已批阅 1 · 待批阅 0 · 未交 0</div></div>
+<div class='grow' data-search="新能源汽车原理与构造"><div class='gmain'><span class='gcourse'>新能源汽车原理与构造</span><b class='gtotal dim'>—</b></div><div class='gsub'></div><div class='gsub'>作业已批阅 0 · 待批阅 2 · 未交 0</div></div>
+<div class='grow' data-search="新能源汽车工程导论"><div class='gmain'><span class='gcourse'>新能源汽车工程导论</span><b class='gtotal dim'>—</b></div><div class='gsub'></div><div class='gsub'>作业已批阅 11 · 待批阅 0 · 未交 0</div></div>
+<div class='grow' data-search="电子实习（二）"><div class='gmain'><span class='gcourse'>电子实习（二）</span><b class='gtotal dim'>—</b></div><div class='gsub'></div><div class='gsub'>作业已批阅 0 · 待批阅 1 · 未交 0</div></div>
+</div>
+
+<h2 id="chapters">章节 <span class="sub">任务点完成进度</span></h2>
+<div>
+<div class='cblock' data-search="2026全国大学生AI答题实践竞赛"><div class='chead'><span class='gcourse'>2026全国大学生AI答题实践竞赛</span><span class='cprog'>任务点 9/9 · 100%</span></div><div class='bar'><div class='barin' style='width:100%'></div></div><ul class='clist'><li>全国大学生AI知识竞赛</li></ul></div>
+<div class='cblock' data-search="C语言程序设计"><div class='chead'><span class='gcourse'>C语言程序设计</span><span class='cprog'>任务点 65/143 · 45%</span></div><div class='bar'><div class='barin' style='width:45%'></div></div><ul class='clist'><li>C语言概述</li><li>数据类型与表达式</li><li>顺序结构程序设计</li><li>选择结构程序设计</li><li>循环结构程序设计</li><li>数组</li><li>函数</li><li>指针（略）</li><li>自定义数据类型</li><li>实验环节</li><li>综合练习</li></ul></div>
+<div class='cblock' data-search="中华民族共同体概论（2026春）"><div class='chead'><span class='gcourse'>中华民族共同体概论（2026春）</span><span class='cprog'>任务点 65/65 · 100%</span></div><div class='bar'><div class='barin' style='width:100%'></div></div><ul class='clist'><li>第一讲 中华民族共同体基础理论</li><li>第二讲 树立正确的中华民族历史观</li><li>第三讲 文明初现与中华民族起源(史前时期)</li><li>第四讲 天下秩序与华夏共同体演进(夏商周时期)</li><li>第五讲 大一统与中华民族初步形成(秦汉时期)</li><li>第六讲 “五胡”入华与中华民族大交融(魏晋南北朝时期)</li><li>第七讲 华夷一体与中华民族空前繁盛(隋唐五代时期)</li><li>第八讲 共奉中国与中华民族内聚发展(辽宋夏金时期)</li><li>第九讲 混一南北与中华民族大统合(元朝时期)</li><li>第十讲 中外会通与中华民族固壮大(明朝时期)</li><li>第十一讲 中华一家与中华民族格局底定(清前中期)</li><li>第十二讲 民族危亡与中华民族意识觉醒(1840-1919)</li><li>第十三讲 先锋队与中华民族独立解放(1919--1949)</li><li>第十四讲 新中国与中华民族新纪元(1949-2012)</li><li>第十五讲 新时代与中华民族共同体建设(2012-)</li><li>第十六讲 文明新路与人类命运共同体</li><li>《中华民族共同体概论》教材</li></ul></div>
+<div class='cblock' data-search="俄国近代思想史"><div class='chead'><span class='gcourse'>俄国近代思想史</span><span class='cprog'>任务点 134/134 · 100%</span></div><div class='bar'><div class='barin' style='width:100%'></div></div><ul class='clist'><li>从写法到读法</li><li>从俄国到世界</li><li>从“逢源”到“困境”</li><li>从“彼得一世”到“叶卡捷琳娜二世”</li><li>从“概念”到“群体”</li><li>从特权到觉醒</li><li>从“第一人”到“第一群体”</li><li>俄国知识界的政治自觉与文化选择</li><li>俄国知识界的东方意识与认识</li><li>从“起源”到“意义”</li><li>俄国自由主义的几场别样喧哗</li><li>从《路标》到“路标”</li><li>从激进到保守</li><li>米留科夫的政治抱负和政治彷徨</li><li>俄国保守主义的起源与特点</li><li>从斯拉夫派到革命派：文化传统侵润下的保守主义观念</li><li>现代保守主义与泛斯拉夫主义</li><li>索洛维约夫“俄罗斯思想”的内核及其文化根源</li><li>俄国激进主义的历史渊源和历史命运</li><li>赫尔岑的农民社会主义思想和主张</li><li>俄国激进主义的第一次大集合</li><li>从沙龙到小组：19世纪俄国知识分子的公共空间和政治表达</li><li>平民知识分子的呐喊</li><li>俄国无政府主义者思想肖像</li><li>俄国近代政治恐怖主义的起源</li><li>俄国社会革命党的政治恐怖主义路线</li><li>从社会民主主义到布尔什维克主义：寻找革命主义新路标</li><li>高尔基《不合时宜的思想》及其背后</li><li>俄国侨民知识分子的思考</li><li>从“文明史观”到“新欧亚主义”：当代俄罗斯思想家的思考和回答</li><li class='dim'>…共 32 章</li></ul></div>
+<div class='cblock' data-search="公共日语"><div class='chead'><span class='gcourse'>公共日语</span><span class='cprog'>任务点 148/148 · 100%</span></div><div class='bar'><div class='barin' style='width:100%'></div></div><ul class='clist'><li>发音与字母</li><li>自我介绍</li><li>请多关照</li><li>北京的秋天也很美丽</li><li>这里的红叶很美丽</li><li>红叶很有名</li><li>本部校园里有四个院系</li><li>校园有四个学院</li><li>我也坐电车</li><li>祝你生日快乐</li><li>从各地汇集来很多游客</li><li>请随意吧</li><li>大家正在干着各种各样的事情</li><li>我认为对于今后的学习有必要</li><li>我也想喝咖啡</li><li>阅读</li><li>问卷调查</li></ul></div>
+<div class='cblock' data-search="吉利企业文化"><div class='chead'><span class='gcourse'>吉利企业文化</span><span class='cprog'>任务点 74/74 · 100%</span></div><div class='bar'><div class='barin' style='width:100%'></div></div><ul class='clist'><li>吉利企业文化</li><li>吉利战略</li><li>四大文化</li><li>技术吉利</li><li>职业技能</li><li>遇见标杆，遇见自己</li><li>百炼匠心 精益传承</li><li>新能源汽车专业知识</li><li>行业资讯</li><li>就业指导</li><li>实习</li></ul></div>
+<div class='cblock' data-search="大学人文教程"><div class='chead'><span class='gcourse'>大学人文教程</span><span class='cprog'>任务点 108/108 · 100%</span></div><div class='bar'><div class='barin' style='width:100%'></div></div><ul class='clist'><li>序章与出版说明</li><li>无用之用与有用之用</li><li>上善若水     道法自然</li><li>仁和意涵与对话精神</li><li>礼乐文化与知行合一</li><li>生生不息 人文化成</li><li>逍遥自在 过化存神</li><li>副编（上） 中华基本元典提要</li><li>历史的星空——以史为鉴</li><li>人性的广角——小说与戏剧</li><li>美与韵——诗词与艺术</li><li>副编（中）中华史论文论精粹</li><li>摄生之道——中医与太极养生</li><li>“六艺”的启示：内外兼修与全息养成</li><li>人文创新 慧行天下</li><li>副编（下）致用提要与中华人文实践</li></ul></div>
+<div class='cblock' data-search="大学物理(一)-1"><div class='chead'><span class='gcourse'>大学物理(一)-1</span><span class='cprog'>任务点 20/146 · 14%</span></div><div class='bar'><div class='barin' style='width:14%'></div></div><ul class='clist'><li>课程需知</li><li>质点运动学</li><li>牛顿运动定律</li><li>机械能守衡定律</li><li>动量守恒定律</li><li>刚体定轴转动 角动量守恒定律</li><li>第七章 狭义相对论（第二学期内容）</li><li>第八章 真空中的静电场</li><li>第九章 静电场与导体和介质的相互作用</li><li>第十章 恒定电流的磁场</li><li>第十一章 磁场力</li><li>第十二章 磁介质</li><li>第十三章 电磁感应</li><li>第十四章 电磁场与电磁波</li><li>第十五章 电路 （选学）</li><li>第十六章  气体动理论</li><li>第十七章  热力学第一定律</li><li>第十八章 热力学第二定律</li><li>第十九章 简谐振动</li><li>第二十章 机械波</li><li>第二十一章 光的干涉</li><li>光的衍射</li><li>第二十三章 光的偏振</li><li>第24章 光的直线传播</li><li>第25章 量子物理学的实验基础</li><li>第二十六章 量子力学初步</li></ul></div>
+<div class='cblock' data-search="大学物理（一）-2"><div class='chead'><span class='gcourse'>大学物理（一）-2</span><span class='cprog'>任务点 117/146 · 80%</span></div><div class='bar'><div class='barin' style='width:80%'></div></div><ul class='clist'><li>课程需知</li><li>质点运动学</li><li>牛顿运动定律</li><li>机械能守衡定律</li><li>动量守恒定律</li><li>刚体定轴转动 角动量守恒定律</li><li>第七章 狭义相对论（第二学期内容）</li><li>第八章 真空中的静电场</li><li>第九章 静电场与导体和介质的相互作用</li><li>第十章 恒定电流的磁场</li><li>第十一章 磁场力</li><li>第十二章 磁介质</li><li>第十三章 电磁感应</li><li>第十四章 电磁场与电磁波</li><li>第十五章 电路 （选学）</li><li>第十六章  气体动理论</li><li>第十七章  热力学第一定律</li><li>第十八章 热力学第二定律</li><li>第十九章 简谐振动</li><li>第二十章 机械波</li><li>第二十一章 光的干涉</li><li>光的衍射</li><li>第二十三章 光的偏振</li><li>第24章 光的直线传播</li><li>第25章 量子物理学的实验基础</li><li>第二十六章 量子力学初步</li></ul></div>
+<div class='cblock' data-search="大学生实验室准入教育"><div class='chead'><span class='gcourse'>大学生实验室准入教育</span><span class='cprog'>任务点 13/13 · 100%</span></div><div class='bar'><div class='barin' style='width:100%'></div></div><ul class='clist'><li>第一单元</li><li>第二单元</li><li>第三单元</li><li>第四单元</li><li>第五单元</li><li>第六单元</li><li>第七单元</li><li>第八单元</li><li>实验室相关文件学习</li></ul></div>
+<div class='cblock' data-search="大学生心理健康教育"><div class='chead'><span class='gcourse'>大学生心理健康教育</span><span class='cprog'>任务点 6/36 · 17%</span></div><div class='bar'><div class='barin' style='width:17%'></div></div><ul class='clist'><li>大学生心理健康概述及心理咨询</li><li>大学生常见心理问题</li><li>大学生自我意识</li><li>人格--领略和谐的魅力</li><li>大学生情绪调节</li><li>大学生人际交往</li><li>大学生生命教育及危机干预</li></ul></div>
+<div class='cblock' data-search="大学生职业核心能力"><div class='chead'><span class='gcourse'>大学生职业核心能力</span><span class='cprog'>任务点 76/76 · 100%</span></div><div class='bar'><div class='barin' style='width:100%'></div></div><ul class='clist'><li>职业素养---支撑美丽人生</li><li>精进沟通能力，破除职场壁垒</li><li>深耕团队合作，共创卓越未来</li><li>提升礼仪素养，素质良好形象</li><li>信息处理赋能---点亮职场高光</li><li>高效解决问题--拓展职场道路</li></ul></div>
+<div class='cblock' data-search="大学英语1"><div class='chead'><span class='gcourse'>大学英语1</span><span class='cprog'>任务点 193/322 · 60%</span></div><div class='bar'><div class='barin' style='width:60%'></div></div><ul class='clist'><li>Unit 1 Fresh start</li><li>Unit 2  Loving parents，loving children</li><li>unit 3 Heroes of our Time</li><li>Unit 4 Social Media Matters</li><li>Unit 5 Friendship across gender and border</li><li>Unit 6 Winning is not everything</li><li>Beyond the Textbook---phonics</li><li>Unit 1 Freshmen</li><li>Unit 2 AJ</li><li>Unit 3 Mobile Technology</li><li>Unit 4 Faith</li><li>Unit 5 Exploration</li><li>Unit 7 Success</li></ul></div>
+<div class='cblock' data-search="大学英语2"><div class='chead'><span class='gcourse'>大学英语2</span><span class='cprog'>任务点 297/358 · 83%</span></div><div class='bar'><div class='barin' style='width:83%'></div></div><ul class='clist'><li>unit 1 Language in Mission</li><li>Unit 2 Exploring  college majors</li><li>Unit 3 The young generation: making a diffirence</li><li>Unit 4 Mission and Exploration of Our Time</li><li>Unit 5 Striving for financial health</li><li>unit 6 Less is more</li><li>非艺术课程↑</li><li>艺术课程⬇️</li><li>unit 1 Pros and Cons of AI</li><li>unit 4 Inspirations</li><li>unit 5 Tackling Problems</li><li>unit 6 Medical Emergency</li><li>unit 7 Career</li><li>unit 8 Interpersonal Relationships</li></ul></div>
+<div class='cblock' data-search="大学英语3"><div class='chead'><span class='gcourse'>大学英语3</span><span class='cprog'>任务点 117/367 · 32%</span></div><div class='bar'><div class='barin' style='width:32%'></div></div><ul class='clist'><li>unit 1 The digital age: Are we ready?</li><li>Unit 2 Life Stories</li><li>Unit 3 Let&amp;#39;s  go</li><li>Unit 4 When work is a pleasure</li><li>Unit 5 China&amp;#39;s space dream</li><li>Unit 6 Economy: Power behind everyday life</li><li>非艺术↑</li><li>艺术职↓</li><li>Unit 1 Wearable Technology</li><li>Unit 2 Sustainable Living</li><li>Unit 3 Road to Success</li><li>Unit 4 Space Technology</li><li>Unit 5 Travel</li><li>Unit 6 Teaching</li><li>Unit 7 Construction</li><li>Unit 8 Code of Conduct</li></ul></div>
+<div class='cblock' data-search="实验十  基于冷却法的金属比热容的测量2026"><div class='chead'><span class='gcourse'>实验十  基于冷却法的金属比热容的测量2026</span><span class='cprog'>任务点 1/1 · 100%</span></div><div class='bar'><div class='barin' style='width:100%'></div></div><ul class='clist'><li>实验十  基于冷却法的金属比热容的测量</li></ul></div>
+<div class='cblock' data-search="实验十六   静电场的模拟（2026年）"><div class='chead'><span class='gcourse'>实验十六   静电场的模拟（2026年）</span><span class='cprog'>任务点 2/2 · 100%</span></div><div class='bar'><div class='barin' style='width:100%'></div></div><ul class='clist'><li>新建课程目录</li></ul></div>
+<div class='cblock' data-search="工程图学及CAD（一）-1"><div class='chead'><span class='gcourse'>工程图学及CAD（一）-1</span><span class='cprog'>任务点 0/152 · 0%</span></div><div class='bar'><div class='barin' style='width:0%'></div></div><ul class='clist'><li>绪论</li><li>制图基本知识</li><li>投影的基本知识</li><li>立体的投影</li><li>组合体的投影</li><li>轴测图</li><li>机件的表达方法</li><li>标准件与常用件</li><li>零件图</li><li>装配图</li><li>计算机绘图</li><li>测绘实训</li></ul></div>
+<div class='cblock' data-search="开学第一课--拥抱成长，点亮“心”灯"><div class='chead'><span class='gcourse'>开学第一课--拥抱成长，点亮“心”灯</span><span class='cprog'>任务点 23/23 · 100%</span></div><div class='bar'><div class='barin' style='width:100%'></div></div><ul class='clist'><li>开启大学生活的“心灵奇旅”</li><li>学海圣手--大学生的学习心理</li><li>和谐人际关系--化解冲突，学习合作关怀</li><li>逆风飞扬--大学生的心理韧性</li><li>幸福人生--大学生幸福课堂</li></ul></div>
+<div class='cblock' data-search="形势与政策-3"><div class='chead'><span class='gcourse'>形势与政策-3</span><span class='cprog'>任务点 8/8 · 100%</span></div><div class='bar'><div class='barin' style='width:100%'></div></div><ul class='clist'><li>科学认识当前经济热点问题</li><li>繁荣互联网条件下新大众文艺</li></ul></div>
+<div class='cblock' data-search="思想道德与法治"><div class='chead'><span class='gcourse'>思想道德与法治</span><span class='cprog'>任务点 6/6 · 100%</span></div><div class='bar'><div class='barin' style='width:100%'></div></div><ul class='clist'><li>第一单元</li><li>第二单元</li><li>第三单元</li><li>第四单元</li><li>第五单元</li><li>第六单元</li><li>第七单元</li><li>第八单元</li><li>第九单元</li><li>第十单元</li><li>第十一单元</li><li>第十二单元</li><li>第十三单元</li><li>第十四单元</li><li>第十五单元</li><li>第十六单元</li></ul></div>
+<div class='cblock' data-search="新时代大学生劳动教育3（实践）2026-2027-1"><div class='chead'><span class='gcourse'>新时代大学生劳动教育3（实践）2026-2027-1</span><span class='cprog'>任务点 81/81 · 100%</span></div><div class='bar'><div class='barin' style='width:100%'></div></div><ul class='clist'><li>认知劳动</li><li>马克思主义劳动观</li><li>新时代中国特色社会主义劳动观</li><li>感悟劳动精神</li><li>学习劳模精神</li></ul></div>
+<div class='cblock' data-search="新能源汽车原理与构造"><div class='chead'><span class='gcourse'>新能源汽车原理与构造</span><span class='cprog'>任务点 164/164 · 100%</span></div><div class='bar'><div class='barin' style='width:100%'></div></div><ul class='clist'><li>第一章 新能源汽车概述</li><li>第二章 新能源汽车能源系统</li><li>第三章 新能源汽车的电机驱动系统</li><li>第四章 新能源汽车控制系统</li><li>第五章 纯电动汽车</li><li>第六章 混合动力汽车</li><li>第七章 燃料电池汽车</li><li>智能底盘</li><li>第九章 智能座舱</li><li>第十章 基础设施和充电原理</li><li>多余章节暂存</li><li>实验项目</li></ul></div>
+<div class='cblock' data-search="新能源汽车工程导论"><div class='chead'><span class='gcourse'>新能源汽车工程导论</span><span class='cprog'>任务点 21/21 · 100%</span></div><div class='bar'><div class='barin' style='width:100%'></div></div><ul class='clist'><li>新能源汽车工程专业导论</li><li>国外汽车工业机器车品牌</li><li>中国汽车工业及汽车品牌</li><li>汽车构造</li><li>汽车电子技术</li><li>汽车设计</li><li>汽车制造</li><li>汽车试验</li><li>电动汽车</li><li>智能网联汽车</li></ul></div>
+<div class='cblock' data-search="汽车类竞赛"><div class='chead'><span class='gcourse'>汽车类竞赛</span><span class='cprog'>任务点 0/248 · 0%</span></div><div class='bar'><div class='barin' style='width:0%'></div></div><ul class='clist'><li>全国大学生智能汽车竞赛</li><li>2024全国大学生智能汽车竞赛</li><li>中国大学生工程实践与创新能力大赛</li><li>2022年数字汽车大赛</li><li>2023首届吉利杯新能源汽车大赛</li><li>汽车技术大赛课件资料</li><li>2021年全国职业院校技能大赛</li><li>2021年“景格”新能源汽车虚拟仿真大赛</li><li>维修资料</li><li>2019年中国技能大赛全国新能源汽车关键技术技能大赛</li></ul></div>
+<div class='cblock' data-search="焊条电弧焊技能基础训练"><div class='chead'><span class='gcourse'>焊条电弧焊技能基础训练</span><span class='cprog'>任务点 1/39 · 3%</span></div><div class='bar'><div class='barin' style='width:3%'></div></div><ul class='clist'><li>学院焊接实训简介</li><li>绪论</li><li>第一章 焊接技术介绍</li><li>第二章 焊条电弧焊的基本操作技术</li><li>第三章 焊条电弧焊焊接参数</li><li>第四章 各种位置焊缝的焊接</li><li>第五章 手弧焊操作技术的应用</li></ul></div>
+<div class='cblock' data-search="电子实习（二）"><div class='chead'><span class='gcourse'>电子实习（二）</span><span class='cprog'>任务点 11/11 · 100%</span></div><div class='bar'><div class='barin' style='width:100%'></div></div><ul class='clist'><li>实验室安全</li><li>常用仪器仪表的使用</li><li>常用电子元器件的认识</li><li>焊接工艺制作</li><li>收音机的焊接组装</li><li>实习报告的撰写</li></ul></div>
+<div class='cblock' data-search="认识实习"><div class='chead'><span class='gcourse'>认识实习</span><span class='cprog'>任务点 59/115 · 51%</span></div><div class='bar'><div class='barin' style='width:51%'></div></div><ul class='clist'><li>企业知识</li><li>汽车产品知识</li><li>新能源汽车专业知识</li><li>汽车制造、工艺魅力</li><li>职业能力</li><li>汽车产业未来发展趋势</li><li>认识实习报告</li></ul></div>
+<div class='cblock' data-search="马克思主义基本原理（2026秋）"><div class='chead'><span class='gcourse'>马克思主义基本原理（2026秋）</span><span class='cprog'>任务点 162/163 · 99%</span></div><div class='bar'><div class='barin' style='width:99%'></div></div><ul class='clist'><li>课程总览</li><li>专题一 导论</li><li>专题二 马克思主义哲学本体论</li><li>专题三 唯物辩证法</li><li>专题四  马克思主义认识论</li><li>专题五 唯物主义历史观</li><li>专题六 马克思劳动价值论</li><li>专题七  剩余价值理论</li><li>专题八  资本主义的本质及其发展历程</li><li>专题九 科学社会主义理论</li><li>实践环节</li></ul></div>
+<div class='cblock' data-search="高等数学1"><div class='chead'><span class='gcourse'>高等数学1</span><span class='cprog'>任务点 6/25 · 24%</span></div><div class='bar'><div class='barin' style='width:24%'></div></div><ul class='clist'><li>函数、极限与连续</li><li>导数与微分</li><li>中值定理与导数的应用</li><li>不定积分</li><li>定积分</li><li>定积分的应用</li><li>微分方程</li></ul></div>
+</div>
+
+<h2 id="materials">资料 / 课件 <span class="sub">点文件名可下载</span></h2>
+<div>
+<details class='block'><summary>C语言程序设计（4 项）</summary><ul><li data-search="C语言程序设计 作业参考答案">📁 作业参考答案 <span class='dim'></span></li><li data-search="C语言程序设计 其他参考资料">📁 其他参考资料 <span class='dim'></span></li><li data-search="C语言程序设计 集成开发环境软件">📁 集成开发环境软件 <span class='dim'></span></li><li data-search="C语言程序设计 教材">📁 教材 <span class='dim'></span></li></ul></details>
+<details class='block'><summary>体育2（13 项）</summary><ul><li data-search="体育2 二十四式太极拳">📄 <a href="https://d0.ananas.chaoxing.com/download/d82cc78e35e627ce3379df9a3b441a43" target="_blank" rel="noopener">二十四式太极拳</a> <span class='badge'>mp4</span><span class='dim'> · 二十四式太极拳 下载</span></li><li data-search="体育2 短跑的技术分析.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/323a7d34d187b90a520c7680da2148f0" target="_blank" rel="noopener">短跑的技术分析.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 短跑的技术分析.pptx 下载</span></li><li data-search="体育2 慢动作观察世界短跑巨星的完美技术.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/acff0949d5068dc51f42b83d74436188" target="_blank" rel="noopener">慢动作观察世界短跑巨星的完美技术.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 慢动作观察世界短跑巨星的完美技术.mp4 下载</span></li><li data-search="体育2 （第二次课）第七章运动训练过程与训练计划.docx">📄 <a href="https://d0.ananas.chaoxing.com/download/06e305f9b4388b759089fe30bcf98100" target="_blank" rel="noopener">（第二次课）第七章运动训练过程与训练计划.docx</a> <span class='badge'>docx</span><span class='dim'> · （第二次课）第七章运动训练过程与训练计划.docx 下载</span></li><li data-search="体育2 （第六次课）第七章运动训练过程与训练计划.docx">📄 <a href="https://d0.ananas.chaoxing.com/download/49e07207e6792a0e5bb37efc27f26ba2" target="_blank" rel="noopener">（第六次课）第七章运动训练过程与训练计划.docx</a> <span class='badge'>docx</span><span class='dim'> · （第六次课）第七章运动训练过程与训练计划.docx 下载</span></li><li data-search="体育2 （第三次课）第七章运动训练过程与训练计划.docx">📄 <a href="https://d0.ananas.chaoxing.com/download/750e6bc765956d71b0fa8d7c04ab5430" target="_blank" rel="noopener">（第三次课）第七章运动训练过程与训练计划.docx</a> <span class='badge'>docx</span><span class='dim'> · （第三次课）第七章运动训练过程与训练计划.docx 下载</span></li><li data-search="体育2 （第四次课）第七章运动训练过程与训练计划.docx">📄 <a href="https://d0.ananas.chaoxing.com/download/c0196d6ce4eeaf9a76ed812376934fab" target="_blank" rel="noopener">（第四次课）第七章运动训练过程与训练计划.docx</a> <span class='badge'>docx</span><span class='dim'> · （第四次课）第七章运动训练过程与训练计划.docx 下载</span></li><li data-search="体育2 （第五次课）第七章运动训练过程与训练计划.docx">📄 <a href="https://d0.ananas.chaoxing.com/download/181890b8ea66445ed804a5cdbd798a58" target="_blank" rel="noopener">（第五次课）第七章运动训练过程与训练计划.docx</a> <span class='badge'>docx</span><span class='dim'> · （第五次课）第七章运动训练过程与训练计划.docx 下载</span></li><li data-search="体育2 （第一次课）第七章运动训练过程与训练计划.docx">📄 <a href="https://d0.ananas.chaoxing.com/download/e72621fe95ed87b515d49088340ce7fa" target="_blank" rel="noopener">（第一次课）第七章运动训练过程与训练计划.docx</a> <span class='badge'>docx</span><span class='dim'> · （第一次课）第七章运动训练过程与训练计划.docx 下载</span></li><li data-search="体育2 第七章运动训练过程及其训练计划.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/90aea15c6ea8c59d2b12d047a64ef5cf" target="_blank" rel="noopener">第七章运动训练过程及其训练计划.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 第七章运动训练过程及其训练计划.pptx 下载</span></li><li data-search="体育2 勒布朗詹姆斯一小时篮球训练课！必看！超清(720P).mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/9512e0f9706a7c3b1f64fef297fc7525" target="_blank" rel="noopener">勒布朗詹姆斯一小时篮球训练课！必看！超清(720P).mp4</a> <span class='badge'>mp4</span><span class='dim'> · 勒布朗詹姆斯一小时篮球训练课！必看！超清(720P).mp4 下载</span></li><li data-search="体育2 定向运动教学课件.PPT">📄 <a href="https://d0.ananas.chaoxing.com/download/e393c646fe2b05d5c2f671b92d9a4c48" target="_blank" rel="noopener">定向运动教学课件.PPT</a> <span class='badge'>ppt</span><span class='dim'> · 定向运动教学课件.PPT 下载</span></li><li data-search="体育2 5-22031010104TD.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/23c9906431f70461fa1dcde21340f313" target="_blank" rel="noopener">5-22031010104TD.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 5-22031010104TD.pdf 下载</span></li></ul></details>
+<details class='block'><summary>俄国近代思想史（3 项）</summary><ul><li data-search="俄国近代思想史 教材教参">📁 教材教参 <span class='dim'></span></li><li data-search="俄国近代思想史 课程公共资源">📁 课程公共资源 <span class='dim'></span></li><li data-search="俄国近代思想史 俄国社会思想史（第1卷）">📄 <a href="https://d0.ananas.chaoxing.com/download/200024458" target="_blank" rel="noopener">俄国社会思想史（第1卷）</a> <span class='badge'>zt</span><span class='dim'> · 俄国社会思想史（第1卷） 下载</span></li></ul></details>
+<details class='block'><summary>公共日语（5 项）</summary><ul><li data-search="公共日语 教材教参">📁 教材教参 <span class='dim'></span></li><li data-search="公共日语 教材教参">📁 教材教参 <span class='dim'></span></li><li data-search="公共日语 教材教参">📁 教材教参 <span class='dim'></span></li><li data-search="公共日语 课程公共资源">📁 课程公共资源 <span class='dim'></span></li><li data-search="公共日语 日本">📄 <a href="https://d0.ananas.chaoxing.com/download/200024659" target="_blank" rel="noopener">日本</a> <span class='badge'>zt</span><span class='dim'> · 日本 下载</span></li></ul></details>
+<details class='block'><summary>大学人文教程（2 项）</summary><ul><li data-search="大学人文教程 （本科）中华文化通识教程">📁 （本科）中华文化通识教程 <span class='dim'></span></li><li data-search="大学人文教程 活页考试手册 大学人文教程（2025春季新版）.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/28205a621d47a8c98a7e387df7599565" target="_blank" rel="noopener">活页考试手册 大学人文教程（2025春季新版）.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 活页考试手册 大学人文教程（2025春季新版）.pdf 下载</span></li></ul></details>
+<details class='block'><summary>大学物理(一)-1（37 项）</summary><ul><li data-search="大学物理(一)-1 大学物理上课件">📁 大学物理上课件 <span class='dim'></span></li><li data-search="大学物理(一)-1 往年试卷">📁 往年试卷 <span class='dim'></span></li><li data-search="大学物理(一)-1 习题答案">📁 习题答案 <span class='dim'></span></li><li data-search="大学物理(一)-1 视频集锦">📁 视频集锦 <span class='dim'></span></li><li data-search="大学物理(一)-1 课辅资料">📁 课辅资料 <span class='dim'></span></li><li data-search="大学物理(一)-1 ppt旧版">📁 ppt旧版 <span class='dim'></span></li><li data-search="大学物理(一)-1 速课">📁 速课 <span class='dim'></span></li><li data-search="大学物理(一)-1 裴玲 大学物理20 .mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/30adf0ddfc519bcc3fd8bc1a3918b581" target="_blank" rel="noopener">裴玲 大学物理20 .mp4</a> <span class='badge'>mp4</span><span class='dim'> · 裴玲 大学物理20 .mp4 下载</span></li><li data-search="大学物理(一)-1 大学物理趣味拓展阅读">📄 <a href="https://d0.ananas.chaoxing.com/download/210393503" target="_blank" rel="noopener">大学物理趣味拓展阅读</a> <span class='badge'>zt</span><span class='dim'> · 大学物理趣味拓展阅读 下载</span></li><li data-search="大学物理(一)-1 裴玲 大学物理 12.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/8d5f10051b5ca97850bd37d54b7807a6" target="_blank" rel="noopener">裴玲 大学物理 12.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 裴玲 大学物理 12.mp4 下载</span></li><li data-search="大学物理(一)-1 裴玲 大学物理 11.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/238a04c07287eba98da9a1be0b375bf4" target="_blank" rel="noopener">裴玲 大学物理 11.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 裴玲 大学物理 11.mp4 下载</span></li><li data-search="大学物理(一)-1 裴玲 大学物理 10.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/ba058952252e977dbd7b7a006728337b" target="_blank" rel="noopener">裴玲 大学物理 10.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 裴玲 大学物理 10.mp4 下载</span></li><li data-search="大学物理(一)-1 裴玲 大学物理 9.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/afa208b2773cf31eb3f28278eae3a425" target="_blank" rel="noopener">裴玲 大学物理 9.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 裴玲 大学物理 9.mp4 下载</span></li><li data-search="大学物理(一)-1 裴玲 大学物理 8.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/28091d38e06ff01405dde6917369a938" target="_blank" rel="noopener">裴玲 大学物理 8.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 裴玲 大学物理 8.mp4 下载</span></li><li data-search="大学物理(一)-1 裴玲 大学物理 7.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/cdefe3f527e1d157657cbaac26746e94" target="_blank" rel="noopener">裴玲 大学物理 7.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 裴玲 大学物理 7.mp4 下载</span></li><li data-search="大学物理(一)-1 裴玲 大学物理2.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/null" target="_blank" rel="noopener">裴玲 大学物理2.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 裴玲 大学物理2.mp4 下载</span></li><li data-search="大学物理(一)-1 裴玲 大学物理1.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/3a4971475cd813fee04a9c4cd13aee72" target="_blank" rel="noopener">裴玲 大学物理1.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 裴玲 大学物理1.mp4 下载</span></li><li data-search="大学物理(一)-1 13第十三章 电磁感应.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/6acc84317c8b0634947f41741ec2f4fc" target="_blank" rel="noopener">13第十三章 电磁感应.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 13第十三章 电磁感应.pdf 下载</span></li><li data-search="大学物理(一)-1 12第十二章 磁场与介质的相互作用.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/d67f17ff3e668bde7175f5ded3b78998" target="_blank" rel="noopener">12第十二章 磁场与介质的相互作用.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 12第十二章 磁场与介质的相互作用.pdf 下载</span></li><li data-search="大学物理(一)-1 11第十一章 磁场对电流及运动电荷的作用.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/c6b3c063b5858cd07728c141bd442c61" target="_blank" rel="noopener">11第十一章 磁场对电流及运动电荷的作用.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 11第十一章 磁场对电流及运动电荷的作用.pdf 下载</span></li><li data-search="大学物理(一)-1 10第十章 恒定电流的磁场.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/e5b4489cdd1af911fdd8cc29bf31f898" target="_blank" rel="noopener">10第十章 恒定电流的磁场.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 10第十章 恒定电流的磁场.pdf 下载</span></li><li data-search="大学物理(一)-1 09第九章 静电场与导体和电介质的相互作用.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/807b67e4a45965cf17900311e78a24b3" target="_blank" rel="noopener">09第九章 静电场与导体和电介质的相互作用.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 09第九章 静电场与导体和电介质的相互作用.pdf 下载</span></li><li data-search="大学物理(一)-1 08（第二篇 电磁学） 第八章 真空中的静电场.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/5acf43d4eb9e891219641b9d9527181b" target="_blank" rel="noopener">08（第二篇 电磁学） 第八章 真空中的静电场.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 08（第二篇 电磁学） 第八章 真空中的静电场.pdf 下载</span></li><li data-search="大学物理(一)-1 07 第七章 狭义相对论基础.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/3d6793d44b951831c07a80f1fb1af288" target="_blank" rel="noopener">07 第七章 狭义相对论基础.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 07 第七章 狭义相对论基础.pdf 下载</span></li><li data-search="大学物理(一)-1 05第五章 刚体定轴转动 角动量守恒.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/4ae50887726d5f90306c91ee10b8f4b6" target="_blank" rel="noopener">05第五章 刚体定轴转动 角动量守恒.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 05第五章 刚体定轴转动 角动量守恒.pdf 下载</span></li><li data-search="大学物理(一)-1 04第四章 动量守恒定律.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/3b0e51eccfb7e3c1f1c6d1c9c6b3d6d2" target="_blank" rel="noopener">04第四章 动量守恒定律.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 04第四章 动量守恒定律.pdf 下载</span></li><li data-search="大学物理(一)-1 03第三章 机械能守恒定律.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/f82c00882d955cea7818e805bac1bd39" target="_blank" rel="noopener">03第三章 机械能守恒定律.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 03第三章 机械能守恒定律.pdf 下载</span></li><li data-search="大学物理(一)-1 02第二章 牛顿运动定律.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/202a9988abe79e460144f2a12c3856ea" target="_blank" rel="noopener">02第二章 牛顿运动定律.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 02第二章 牛顿运动定律.pdf 下载</span></li><li data-search="大学物理(一)-1 01（第一篇 力学） 第一章 质点运动学.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/f634413dd26573da16fc09bef8827498" target="_blank" rel="noopener">01（第一篇 力学） 第一章 质点运动学.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 01（第一篇 力学） 第一章 质点运动学.pdf 下载</span></li><li data-search="大学物理(一)-1 大学物理下知识点汇总.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/fc89bd58ed79722065bcbdca05ec658f" target="_blank" rel="noopener">大学物理下知识点汇总.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 大学物理下知识点汇总.pptx 下载</span></li><li data-search="大学物理(一)-1 物理练习册新2 (1).pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/64eee287e1a875001d3d402fac277c50" target="_blank" rel="noopener">物理练习册新2 (1).pdf</a> <span class='badge'>pdf</span><span class='dim'> · 物理练习册新2 (1).pdf 下载</span></li><li data-search="大学物理(一)-1 物理练习册新1.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/3b5a6de3e552d92af1cd4fa9603cf4c4" target="_blank" rel="noopener">物理练习册新1.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 物理练习册新1.pdf 下载</span></li><li data-search="大学物理(一)-1 26第二十六章 量子力学初步.ppt">📄 <a href="https://d0.ananas.chaoxing.com/download/3edb25a5f8267627d96b30f0ac2abfe2" target="_blank" rel="noopener">26第二十六章 量子力学初步.ppt</a> <span class='badge'>ppt</span><span class='dim'> · 26第二十六章 量子力学初步.ppt 下载</span></li><li data-search="大学物理(一)-1 25（第六篇 量子物理学基础及固体物理学简介） 第二十五章 量子力学的实验基础.PPT">📄 <a href="https://d0.ananas.chaoxing.com/download/5f43ef938540466037d435aa9a862bf9" target="_blank" rel="noopener">25（第六篇 量子物理学基础及固体物理学简介） 第二十五章 量子力学的实验基础.PPT</a> <span class='badge'>ppt</span><span class='dim'> · 25（第六篇 量子物理学基础及固体物理学简介） 第二十五章 量子力学的实... 下载</span></li><li data-search="大学物理(一)-1 24 第二十四章 光的直线传播.ppt">📄 <a href="https://d0.ananas.chaoxing.com/download/3ac0ac9a7d3c3e620488e1b67d7ddb2c" target="_blank" rel="noopener">24 第二十四章 光的直线传播.ppt</a> <span class='badge'>ppt</span><span class='dim'> · 24 第二十四章 光的直线传播.ppt 下载</span></li><li data-search="大学物理(一)-1 23第二十三章,光的偏振.PPT">📄 <a href="https://d0.ananas.chaoxing.com/download/986a29f4b2019d03aaf5466da3672a41" target="_blank" rel="noopener">23第二十三章,光的偏振.PPT</a> <span class='badge'>ppt</span><span class='dim'> · 23第二十三章,光的偏振.PPT 下载</span></li><li data-search="大学物理(一)-1 22第二十二章,光的衍射.PPT">📄 <a href="https://d0.ananas.chaoxing.com/download/2c9301456468a3f787240159da5363b1" target="_blank" rel="noopener">22第二十二章,光的衍射.PPT</a> <span class='badge'>ppt</span><span class='dim'> · 22第二十二章,光的衍射.PPT 下载</span></li></ul></details>
+<details class='block'><summary>大学物理（一）-2（37 项）</summary><ul><li data-search="大学物理（一）-2 大学物理上课件">📁 大学物理上课件 <span class='dim'></span></li><li data-search="大学物理（一）-2 往年试卷">📁 往年试卷 <span class='dim'></span></li><li data-search="大学物理（一）-2 习题答案">📁 习题答案 <span class='dim'></span></li><li data-search="大学物理（一）-2 视频集锦">📁 视频集锦 <span class='dim'></span></li><li data-search="大学物理（一）-2 课辅资料">📁 课辅资料 <span class='dim'></span></li><li data-search="大学物理（一）-2 ppt旧版">📁 ppt旧版 <span class='dim'></span></li><li data-search="大学物理（一）-2 速课">📁 速课 <span class='dim'></span></li><li data-search="大学物理（一）-2 裴玲 大学物理20 .mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/30adf0ddfc519bcc3fd8bc1a3918b581" target="_blank" rel="noopener">裴玲 大学物理20 .mp4</a> <span class='badge'>mp4</span><span class='dim'> · 裴玲 大学物理20 .mp4 下载</span></li><li data-search="大学物理（一）-2 大学物理趣味拓展阅读">📄 <a href="https://d0.ananas.chaoxing.com/download/210393503" target="_blank" rel="noopener">大学物理趣味拓展阅读</a> <span class='badge'>zt</span><span class='dim'> · 大学物理趣味拓展阅读 下载</span></li><li data-search="大学物理（一）-2 裴玲 大学物理 12.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/8d5f10051b5ca97850bd37d54b7807a6" target="_blank" rel="noopener">裴玲 大学物理 12.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 裴玲 大学物理 12.mp4 下载</span></li><li data-search="大学物理（一）-2 裴玲 大学物理 11.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/238a04c07287eba98da9a1be0b375bf4" target="_blank" rel="noopener">裴玲 大学物理 11.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 裴玲 大学物理 11.mp4 下载</span></li><li data-search="大学物理（一）-2 裴玲 大学物理 10.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/ba058952252e977dbd7b7a006728337b" target="_blank" rel="noopener">裴玲 大学物理 10.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 裴玲 大学物理 10.mp4 下载</span></li><li data-search="大学物理（一）-2 裴玲 大学物理 9.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/afa208b2773cf31eb3f28278eae3a425" target="_blank" rel="noopener">裴玲 大学物理 9.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 裴玲 大学物理 9.mp4 下载</span></li><li data-search="大学物理（一）-2 裴玲 大学物理 8.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/28091d38e06ff01405dde6917369a938" target="_blank" rel="noopener">裴玲 大学物理 8.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 裴玲 大学物理 8.mp4 下载</span></li><li data-search="大学物理（一）-2 裴玲 大学物理 7.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/cdefe3f527e1d157657cbaac26746e94" target="_blank" rel="noopener">裴玲 大学物理 7.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 裴玲 大学物理 7.mp4 下载</span></li><li data-search="大学物理（一）-2 裴玲 大学物理2.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/null" target="_blank" rel="noopener">裴玲 大学物理2.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 裴玲 大学物理2.mp4 下载</span></li><li data-search="大学物理（一）-2 裴玲 大学物理1.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/3a4971475cd813fee04a9c4cd13aee72" target="_blank" rel="noopener">裴玲 大学物理1.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 裴玲 大学物理1.mp4 下载</span></li><li data-search="大学物理（一）-2 13第十三章 电磁感应.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/6acc84317c8b0634947f41741ec2f4fc" target="_blank" rel="noopener">13第十三章 电磁感应.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 13第十三章 电磁感应.pdf 下载</span></li><li data-search="大学物理（一）-2 12第十二章 磁场与介质的相互作用.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/d67f17ff3e668bde7175f5ded3b78998" target="_blank" rel="noopener">12第十二章 磁场与介质的相互作用.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 12第十二章 磁场与介质的相互作用.pdf 下载</span></li><li data-search="大学物理（一）-2 11第十一章 磁场对电流及运动电荷的作用.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/c6b3c063b5858cd07728c141bd442c61" target="_blank" rel="noopener">11第十一章 磁场对电流及运动电荷的作用.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 11第十一章 磁场对电流及运动电荷的作用.pdf 下载</span></li><li data-search="大学物理（一）-2 10第十章 恒定电流的磁场.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/e5b4489cdd1af911fdd8cc29bf31f898" target="_blank" rel="noopener">10第十章 恒定电流的磁场.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 10第十章 恒定电流的磁场.pdf 下载</span></li><li data-search="大学物理（一）-2 09第九章 静电场与导体和电介质的相互作用.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/807b67e4a45965cf17900311e78a24b3" target="_blank" rel="noopener">09第九章 静电场与导体和电介质的相互作用.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 09第九章 静电场与导体和电介质的相互作用.pdf 下载</span></li><li data-search="大学物理（一）-2 08（第二篇 电磁学） 第八章 真空中的静电场.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/5acf43d4eb9e891219641b9d9527181b" target="_blank" rel="noopener">08（第二篇 电磁学） 第八章 真空中的静电场.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 08（第二篇 电磁学） 第八章 真空中的静电场.pdf 下载</span></li><li data-search="大学物理（一）-2 07 第七章 狭义相对论基础.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/3d6793d44b951831c07a80f1fb1af288" target="_blank" rel="noopener">07 第七章 狭义相对论基础.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 07 第七章 狭义相对论基础.pdf 下载</span></li><li data-search="大学物理（一）-2 05第五章 刚体定轴转动 角动量守恒.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/4ae50887726d5f90306c91ee10b8f4b6" target="_blank" rel="noopener">05第五章 刚体定轴转动 角动量守恒.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 05第五章 刚体定轴转动 角动量守恒.pdf 下载</span></li><li data-search="大学物理（一）-2 04第四章 动量守恒定律.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/3b0e51eccfb7e3c1f1c6d1c9c6b3d6d2" target="_blank" rel="noopener">04第四章 动量守恒定律.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 04第四章 动量守恒定律.pdf 下载</span></li><li data-search="大学物理（一）-2 03第三章 机械能守恒定律.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/f82c00882d955cea7818e805bac1bd39" target="_blank" rel="noopener">03第三章 机械能守恒定律.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 03第三章 机械能守恒定律.pdf 下载</span></li><li data-search="大学物理（一）-2 02第二章 牛顿运动定律.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/202a9988abe79e460144f2a12c3856ea" target="_blank" rel="noopener">02第二章 牛顿运动定律.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 02第二章 牛顿运动定律.pdf 下载</span></li><li data-search="大学物理（一）-2 01（第一篇 力学） 第一章 质点运动学.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/f634413dd26573da16fc09bef8827498" target="_blank" rel="noopener">01（第一篇 力学） 第一章 质点运动学.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 01（第一篇 力学） 第一章 质点运动学.pdf 下载</span></li><li data-search="大学物理（一）-2 大学物理下知识点汇总.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/fc89bd58ed79722065bcbdca05ec658f" target="_blank" rel="noopener">大学物理下知识点汇总.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 大学物理下知识点汇总.pptx 下载</span></li><li data-search="大学物理（一）-2 物理练习册新2 (1).pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/64eee287e1a875001d3d402fac277c50" target="_blank" rel="noopener">物理练习册新2 (1).pdf</a> <span class='badge'>pdf</span><span class='dim'> · 物理练习册新2 (1).pdf 下载</span></li><li data-search="大学物理（一）-2 物理练习册新1.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/3b5a6de3e552d92af1cd4fa9603cf4c4" target="_blank" rel="noopener">物理练习册新1.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 物理练习册新1.pdf 下载</span></li><li data-search="大学物理（一）-2 26第二十六章 量子力学初步.ppt">📄 <a href="https://d0.ananas.chaoxing.com/download/3edb25a5f8267627d96b30f0ac2abfe2" target="_blank" rel="noopener">26第二十六章 量子力学初步.ppt</a> <span class='badge'>ppt</span><span class='dim'> · 26第二十六章 量子力学初步.ppt 下载</span></li><li data-search="大学物理（一）-2 25（第六篇 量子物理学基础及固体物理学简介） 第二十五章 量子力学的实验基础.PPT">📄 <a href="https://d0.ananas.chaoxing.com/download/5f43ef938540466037d435aa9a862bf9" target="_blank" rel="noopener">25（第六篇 量子物理学基础及固体物理学简介） 第二十五章 量子力学的实验基础.PPT</a> <span class='badge'>ppt</span><span class='dim'> · 25（第六篇 量子物理学基础及固体物理学简介） 第二十五章 量子力学的实... 下载</span></li><li data-search="大学物理（一）-2 24 第二十四章 光的直线传播.ppt">📄 <a href="https://d0.ananas.chaoxing.com/download/3ac0ac9a7d3c3e620488e1b67d7ddb2c" target="_blank" rel="noopener">24 第二十四章 光的直线传播.ppt</a> <span class='badge'>ppt</span><span class='dim'> · 24 第二十四章 光的直线传播.ppt 下载</span></li><li data-search="大学物理（一）-2 23第二十三章,光的偏振.PPT">📄 <a href="https://d0.ananas.chaoxing.com/download/986a29f4b2019d03aaf5466da3672a41" target="_blank" rel="noopener">23第二十三章,光的偏振.PPT</a> <span class='badge'>ppt</span><span class='dim'> · 23第二十三章,光的偏振.PPT 下载</span></li><li data-search="大学物理（一）-2 22第二十二章,光的衍射.PPT">📄 <a href="https://d0.ananas.chaoxing.com/download/2c9301456468a3f787240159da5363b1" target="_blank" rel="noopener">22第二十二章,光的衍射.PPT</a> <span class='badge'>ppt</span><span class='dim'> · 22第二十二章,光的衍射.PPT 下载</span></li></ul></details>
+<details class='block'><summary>大学生心理健康教育（4 项）</summary><ul><li data-search="大学生心理健康教育 我的情绪我控制.rmvb">📄 <a href="https://d0.ananas.chaoxing.com/download/55f63911498ed981287deb88" target="_blank" rel="noopener">我的情绪我控制.rmvb</a> <span class='badge'>rmvb</span><span class='dim'> · 我的情绪我控制.rmvb 下载</span></li><li data-search="大学生心理健康教育 心理访谈——考研也疯狂.rmvb">📄 <a href="https://d0.ananas.chaoxing.com/download/4de7a5cea69dd49c8a982c28d87fd0d1" target="_blank" rel="noopener">心理访谈——考研也疯狂.rmvb</a> <span class='badge'>rmvb</span><span class='dim'> · 心理访谈——考研也疯狂.rmvb 下载</span></li><li data-search="大学生心理健康教育 告别依赖.rmvb">📄 <a href="https://d0.ananas.chaoxing.com/download/55efba53712e01a28cc7160b" target="_blank" rel="noopener">告别依赖.rmvb</a> <span class='badge'>rmvb</span><span class='dim'> · 告别依赖.rmvb 下载</span></li><li data-search="大学生心理健康教育 第一章大学生心理健康教育绪论和心理咨询.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/475b6395d5c719c9af2bbb3a6587e61f" target="_blank" rel="noopener">第一章大学生心理健康教育绪论和心理咨询.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 第一章大学生心理健康教育绪论和心理咨询.pdf 下载</span></li></ul></details>
+<details class='block'><summary>大学生职业核心能力（6 项）</summary><ul><li data-search="大学生职业核心能力 学生笔记">📁 学生笔记 <span class='dim'></span></li><li data-search="大学生职业核心能力 学生大作业">📁 学生大作业 <span class='dim'></span></li><li data-search="大学生职业核心能力 成绩分析">📁 成绩分析 <span class='dim'></span></li><li data-search="大学生职业核心能力 实践活动">📁 实践活动 <span class='dim'></span></li><li data-search="大学生职业核心能力 《大学生职业核心能力》期末考试要求.doc">📄 <a href="https://d0.ananas.chaoxing.com/download/76a0f047eeb340540f2417f432ac0bb7" target="_blank" rel="noopener">《大学生职业核心能力》期末考试要求.doc</a> <span class='badge'>doc</span><span class='dim'> · 《大学生职业核心能力》期末考试要求.doc 下载</span></li><li data-search="大学生职业核心能力 《大学生职业核心能力》期末封面.doc">📄 <a href="https://d0.ananas.chaoxing.com/download/056af418d04dacb19751f9bcab6c65a4" target="_blank" rel="noopener">《大学生职业核心能力》期末封面.doc</a> <span class='badge'>doc</span><span class='dim'> · 《大学生职业核心能力》期末封面.doc 下载</span></li></ul></details>
+<details class='block'><summary>大学英语1（4 项）</summary><ul><li data-search="大学英语1 每日新闻">📁 每日新闻 <span class='dim'></span></li><li data-search="大学英语1 视听说1-音视频资料">📁 视听说1-音视频资料 <span class='dim'></span></li><li data-search="大学英语1 课堂分享的视频资料">📁 课堂分享的视频资料 <span class='dim'></span></li><li data-search="大学英语1 21gb非艺术大学英语1期末题型说明新.docx">📄 <a href="https://d0.ananas.chaoxing.com/download/36e24a76420d206bce47908965d0163b" target="_blank" rel="noopener">21gb非艺术大学英语1期末题型说明新.docx</a> <span class='badge'>docx</span><span class='dim'> · 21gb非艺术大学英语1期末题型说明新.docx 下载</span></li></ul></details>
+<details class='block'><summary>大学英语2（11 项）</summary><ul><li data-search="大学英语2 视听说2音频">📁 视听说2音频 <span class='dim'></span></li><li data-search="大学英语2 23级">📁 23级 <span class='dim'></span></li><li data-search="大学英语2 课文PPT">📁 课文PPT <span class='dim'></span></li><li data-search="大学英语2 大学英语四级资源库">📁 大学英语四级资源库 <span class='dim'></span></li><li data-search="大学英语2 专门用途英语">📁 专门用途英语 <span class='dim'></span></li><li data-search="大学英语2 课文拓展资源">📁 课文拓展资源 <span class='dim'></span></li><li data-search="大学英语2 网络阅读资源库">📁 网络阅读资源库 <span class='dim'></span></li><li data-search="大学英语2 跨学科英文资料">📁 跨学科英文资料 <span class='dim'></span></li><li data-search="大学英语2 课程思政资源库">📁 课程思政资源库 <span class='dim'></span></li><li data-search="大学英语2 每日新闻">📁 每日新闻 <span class='dim'></span></li><li data-search="大学英语2 23gb非艺术大学英语2期末题型说明定稿.docx">📄 <a href="https://d0.ananas.chaoxing.com/download/0fb88f3fdfd8bf05c3b8e6e33f24ede2" target="_blank" rel="noopener">23gb非艺术大学英语2期末题型说明定稿.docx</a> <span class='badge'>docx</span><span class='dim'> · 23gb非艺术大学英语2期末题型说明定稿.docx 知识点： Unit 2 College--the ladder to success? 下载</span></li></ul></details>
+<details class='block'><summary>工程力学（6 项）</summary><ul><li data-search="工程力学 受力分析思考过程.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/0cc93fa4e9f87dd7c4a3bc064c04f0e8" target="_blank" rel="noopener">受力分析思考过程.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 受力分析思考过程.mp4 下载</span></li><li data-search="工程力学 画受力图时销钉的两种处理方式.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/976f8c8ccbd022598ce53b852b298900" target="_blank" rel="noopener">画受力图时销钉的两种处理方式.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 画受力图时销钉的两种处理方式.mp4 下载</span></li><li data-search="工程力学 起重装置受力分析.mp4">📄 <a href="https://d0.ananas.chaoxing.com/download/4895ef8390f4d03b03ef0a6e74546ce1" target="_blank" rel="noopener">起重装置受力分析.mp4</a> <span class='badge'>mp4</span><span class='dim'> · 起重装置受力分析.mp4 下载</span></li><li data-search="工程力学 约束类型小结1.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/69f85b5a44a44e0cd664db97460c9f45" target="_blank" rel="noopener">约束类型小结1.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 约束类型小结1.pdf 下载</span></li><li data-search="工程力学 约束类型小结.ppt">📄 <a href="https://d0.ananas.chaoxing.com/download/d3fe546871900fb441a2c7a580e0cd00" target="_blank" rel="noopener">约束类型小结.ppt</a> <span class='badge'>ppt</span><span class='dim'> · 约束类型小结.ppt 下载</span></li><li data-search="工程力学 学习通用：第0-1章受力分.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/17668eceb36ba245c71ecc24de85270a" target="_blank" rel="noopener">学习通用：第0-1章受力分.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 学习通用：第0-1章受力分.pdf 下载</span></li></ul></details>
+<details class='block'><summary>工程图学及CAD（一）-1（24 项）</summary><ul><li data-search="工程图学及CAD（一）-1 模块七绘制与识读装配图_任务2.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/1b7b8381d1787fcaf00d80c4782a36f8" target="_blank" rel="noopener">模块七绘制与识读装配图_任务2.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块七绘制与识读装配图_任务2.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块七绘制与识读装配图_任务1.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/8c257eeb1443faf72facbc5cdb077502" target="_blank" rel="noopener">模块七绘制与识读装配图_任务1.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块七绘制与识读装配图_任务1.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块六绘制标准件与常用件_任务3.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/5b5056771e4b76e748207e927ba8bf99" target="_blank" rel="noopener">模块六绘制标准件与常用件_任务3.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块六绘制标准件与常用件_任务3.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块六绘制标准件与常用件_任务2.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/7f17b0f736eb99113299d8b44599b171" target="_blank" rel="noopener">模块六绘制标准件与常用件_任务2.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块六绘制标准件与常用件_任务2.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块六绘制标准件与常用件_任务1.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/1b2e4b1dd059d8ddb817a1b4f1946e63" target="_blank" rel="noopener">模块六绘制标准件与常用件_任务1.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块六绘制标准件与常用件_任务1.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块五绘制与识读零件图任务5.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/75dbf8b5f34c1d02d1a212f7d40a7637" target="_blank" rel="noopener">模块五绘制与识读零件图任务5.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块五绘制与识读零件图任务5.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块五绘制与识读零件图任务4.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/52dd284239029ebd022c19e53e908e0c" target="_blank" rel="noopener">模块五绘制与识读零件图任务4.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块五绘制与识读零件图任务4.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块五绘制与识读零件图任务3.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/f7d1575054419ede361ce65c53a7b3a6" target="_blank" rel="noopener">模块五绘制与识读零件图任务3.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块五绘制与识读零件图任务3.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块五绘制与识读零件图任务2.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/fabe1875ec4b584a69ee65e678937eb6" target="_blank" rel="noopener">模块五绘制与识读零件图任务2.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块五绘制与识读零件图任务2.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块五绘制与识读零件图任务1.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/a0d4a80374933b04d98404de32a36bfe" target="_blank" rel="noopener">模块五绘制与识读零件图任务1.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块五绘制与识读零件图任务1.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块四识读和绘制图样任务3.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/f09310e58623e1ddbbf7c98c3d7117be" target="_blank" rel="noopener">模块四识读和绘制图样任务3.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块四识读和绘制图样任务3.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块四识读和绘制图样任务2.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/739b7aadd6ee51d0e3bd9b590d0072de" target="_blank" rel="noopener">模块四识读和绘制图样任务2.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块四识读和绘制图样任务2.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块四识读和绘制图样任务1.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/72be83ec6268f4c3b77911bc461b4829" target="_blank" rel="noopener">模块四识读和绘制图样任务1.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块四识读和绘制图样任务1.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块三组合体_任务5.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/61b0377ef7754ea53b8b6f1b0a38fc3b" target="_blank" rel="noopener">模块三组合体_任务5.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块三组合体_任务5.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块三组合体_任务4.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/38073af9b9aafcf846c09aa40e7d6e2b" target="_blank" rel="noopener">模块三组合体_任务4.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块三组合体_任务4.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块三组合体_任务3.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/68a9f3e1868dd708aec9620151a7e4a8" target="_blank" rel="noopener">模块三组合体_任务3.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块三组合体_任务3.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块三组合体_任务2.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/e52f069bdd5a92e71ecdfc3b7cbc1c71" target="_blank" rel="noopener">模块三组合体_任务2.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块三组合体_任务2.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块三组合体_任务1.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/9afb4309d0289741d94dd3f617565fdd" target="_blank" rel="noopener">模块三组合体_任务1.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块三组合体_任务1.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块二投影理论_任务3.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/e6fadcd670e8a54368b71f77943117b8" target="_blank" rel="noopener">模块二投影理论_任务3.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块二投影理论_任务3.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块二投影理论_任务2.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/e83f4faf2275c78e8d1b4886660d17dd" target="_blank" rel="noopener">模块二投影理论_任务2.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块二投影理论_任务2.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块二投影理论_任务1.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/402658a8019b710d5f00f82f750359f6" target="_blank" rel="noopener">模块二投影理论_任务1.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块二投影理论_任务1.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块一机械制图的基本知识_任务3.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/6f297a415e79e8045d1d5600c7b9e2af" target="_blank" rel="noopener">模块一机械制图的基本知识_任务3.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块一机械制图的基本知识_任务3.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块一机械制图的基本知识_任务2.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/6006f2e28f47920a7b8cf6ba886ade87" target="_blank" rel="noopener">模块一机械制图的基本知识_任务2.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块一机械制图的基本知识_任务2.pptx 下载</span></li><li data-search="工程图学及CAD（一）-1 模块一机械制图的基本知识_任务1.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/c647fe9ec7253f1014dfe22e9dd08fbf" target="_blank" rel="noopener">模块一机械制图的基本知识_任务1.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 模块一机械制图的基本知识_任务1.pptx 下载</span></li></ul></details>
+<details class='block'><summary>新时代大学生劳动教育3（实践）2026-2027-1（9 项）</summary><ul><li data-search="新时代大学生劳动教育3（实践）2026-2027-1 摄影教学资料">📁 摄影教学资料 <span class='dim'></span></li><li data-search="新时代大学生劳动教育3（实践）2026-2027-1 新闻报道">📁 新闻报道 <span class='dim'></span></li><li data-search="新时代大学生劳动教育3（实践）2026-2027-1 劳动实践记录表样式">📁 劳动实践记录表样式 <span class='dim'></span></li><li data-search="新时代大学生劳动教育3（实践）2026-2027-1 课程实施方案">📁 课程实施方案 <span class='dim'></span></li><li data-search="新时代大学生劳动教育3（实践）2026-2027-1 劳模大讲堂">📁 劳模大讲堂 <span class='dim'></span></li><li data-search="新时代大学生劳动教育3（实践）2026-2027-1 劳动实践活动成果">📁 劳动实践活动成果 <span class='dim'></span></li><li data-search="新时代大学生劳动教育3（实践）2026-2027-1 课程成绩分析">📁 课程成绩分析 <span class='dim'></span></li><li data-search="新时代大学生劳动教育3（实践）2026-2027-1 思政资源库">📁 思政资源库 <span class='dim'></span></li><li data-search="新时代大学生劳动教育3（实践）2026-2027-1 教学资源库">📁 教学资源库 <span class='dim'></span></li></ul></details>
+<details class='block'><summary>新能源汽车原理与构造（25 项）</summary><ul><li data-search="新能源汽车原理与构造 课件PPT">📁 课件PPT <span class='dim'></span></li><li data-search="新能源汽车原理与构造 《新能源汽车原理与构造》实验手册（机制版-4学时）.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/defa437aa4236d1b0976a36f2343f072" target="_blank" rel="noopener">《新能源汽车原理与构造》实验手册（机制版-4学时）.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 《新能源汽车原理与构造》实验手册（机制版-4学时）.pdf 下载</span></li><li data-search="新能源汽车原理与构造 新能源汽车原理与构造实验手册（机制版本-4学时）.doc">📄 <a href="https://d0.ananas.chaoxing.com/download/d8c82c50fc71c1f1fb8545d660442419" target="_blank" rel="noopener">新能源汽车原理与构造实验手册（机制版本-4学时）.doc</a> <span class='badge'>doc</span><span class='dim'> · 新能源汽车原理与构造实验手册（机制版本-4学时）.doc 下载</span></li><li data-search="新能源汽车原理与构造 实验手册新.doc">📄 <a href="https://d0.ananas.chaoxing.com/download/f0dfb09679c3524256c97297a19bda48" target="_blank" rel="noopener">实验手册新.doc</a> <span class='badge'>doc</span><span class='dim'> · 实验手册新.doc 下载</span></li><li data-search="新能源汽车原理与构造 期末复习.doc">📄 <a href="https://d0.ananas.chaoxing.com/download/a62ba8ccad37ff0aba77f2b0e8bd3e72" target="_blank" rel="noopener">期末复习.doc</a> <span class='badge'>doc</span><span class='dim'> · 期末复习.doc 下载</span></li><li data-search="新能源汽车原理与构造 第二单元测试题.doc">📄 <a href="https://d0.ananas.chaoxing.com/download/db3743b44949a2d28c7e4d0b92993d03" target="_blank" rel="noopener">第二单元测试题.doc</a> <span class='badge'>doc</span><span class='dim'> · 第二单元测试题.doc 下载</span></li><li data-search="新能源汽车原理与构造 第一单元测试题.doc">📄 <a href="https://d0.ananas.chaoxing.com/download/0565e8a348051b0b1bc2b3e97eb2cea4" target="_blank" rel="noopener">第一单元测试题.doc</a> <span class='badge'>doc</span><span class='dim'> · 第一单元测试题.doc 下载</span></li><li data-search="新能源汽车原理与构造 3.1混合概念与类别 (1).pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/802207846abaa9f0d3ab43f06a30e679" target="_blank" rel="noopener">3.1混合概念与类别 (1).pptx</a> <span class='badge'>pptx</span><span class='dim'> · 3.1混合概念与类别 (1).pptx 下载</span></li><li data-search="新能源汽车原理与构造 第二章.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/52cd6ca857ea29aa5e3a538c328607ba" target="_blank" rel="noopener">第二章.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 第二章.pptx 下载</span></li><li data-search="新能源汽车原理与构造 第一章.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/659d504286fe5aa12a68c84b7f1c9c19" target="_blank" rel="noopener">第一章.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 第一章.pptx 下载</span></li><li data-search="新能源汽车原理与构造 4燃料电池 .pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/2da1b6a6353a03257c3f08c24d05819c" target="_blank" rel="noopener">4燃料电池 .pptx</a> <span class='badge'>pptx</span><span class='dim'> · 4燃料电池 .pptx 下载</span></li><li data-search="新能源汽车原理与构造 7辅助系统.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/66080aafcbb2b3904d5df3ecd1367a02" target="_blank" rel="noopener">7辅助系统.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 7辅助系统.pptx 下载</span></li><li data-search="新能源汽车原理与构造 6动力电池.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/a5bd5481680b4f8ceb187f0e2c9974f0" target="_blank" rel="noopener">6动力电池.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 6动力电池.pptx 下载</span></li><li data-search="新能源汽车原理与构造 5.1驱动电机.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/97423e55fdaaae420af20881eb29c27b" target="_blank" rel="noopener">5.1驱动电机.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 5.1驱动电机.pptx 下载</span></li><li data-search="新能源汽车原理与构造 新能源汽车基础知识200题 - 答案.doc">📄 <a href="https://d0.ananas.chaoxing.com/download/8228bcca0e5d76c55b3671215cd5a75d" target="_blank" rel="noopener">新能源汽车基础知识200题 - 答案.doc</a> <span class='badge'>doc</span><span class='dim'> · 新能源汽车基础知识200题 - 答案.doc 下载</span></li><li data-search="新能源汽车原理与构造 3.1混合动力.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/802207846abaa9f0d3ab43f06a30e679" target="_blank" rel="noopener">3.1混合动力.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 3.1混合动力.pptx 下载</span></li><li data-search="新能源汽车原理与构造 混动技术">📄 混动技术 <span class='badge'>url</span><span class='dim'></span></li><li data-search="新能源汽车原理与构造 自主魔力.docx">📄 <a href="https://d0.ananas.chaoxing.com/download/934e813f183ee0dd7d5e4b14d9ed3674" target="_blank" rel="noopener">自主魔力.docx</a> <span class='badge'>docx</span><span class='dim'> · 自主魔力.docx 下载</span></li><li data-search="新能源汽车原理与构造 新能源汽车基础知识200题 - xin.doc">📄 <a href="https://d0.ananas.chaoxing.com/download/e0e3498736b02e3ebaebb03888bb22e7" target="_blank" rel="noopener">新能源汽车基础知识200题 - xin.doc</a> <span class='badge'>doc</span><span class='dim'> · 新能源汽车基础知识200题 - xin.doc 下载</span></li><li data-search="新能源汽车原理与构造 新能源汽车原理与构造-实训书.docx">📄 <a href="https://d0.ananas.chaoxing.com/download/e55e00a642114e637d2b9a9b92cdaf3a" target="_blank" rel="noopener">新能源汽车原理与构造-实训书.docx</a> <span class='badge'>docx</span><span class='dim'> · 新能源汽车原理与构造-实训书.docx 下载</span></li><li data-search="新能源汽车原理与构造 任务一 新能源汽车结构认识.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/43d19ac7df2119d5e91311bd61bbf3bb" target="_blank" rel="noopener">任务一 新能源汽车结构认识.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 任务一 新能源汽车结构认识.pptx 下载</span></li><li data-search="新能源汽车原理与构造 动力电池及管理系统-4新.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/46c1b21abb456d9befec90485f836ee6" target="_blank" rel="noopener">动力电池及管理系统-4新.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 动力电池及管理系统-4新.pptx 下载</span></li><li data-search="新能源汽车原理与构造 3.驱动电机-改.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/e3ddf394ea8d7f165ebed13c5af4a623" target="_blank" rel="noopener">3.驱动电机-改.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 3.驱动电机-改.pptx 下载</span></li><li data-search="新能源汽车原理与构造 汽车构造-2.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/891d40eb871cfff3fee6ac8124b22e80" target="_blank" rel="noopener">汽车构造-2.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 汽车构造-2.pptx 下载</span></li><li data-search="新能源汽车原理与构造 任务1  新能源汽车现状与发展趋势认知.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/5e96a561b02eed892c4773ad8b1b5a14" target="_blank" rel="noopener">任务1  新能源汽车现状与发展趋势认知.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 任务1 新能源汽车现状与发展趋势认知.pptx 下载</span></li></ul></details>
+<details class='block'><summary>新能源汽车工程导论（4 项）</summary><ul><li data-search="新能源汽车工程导论 车内各种仪表指示灯.png">📄 <a href="https://d0.ananas.chaoxing.com/download/8e08419ee550803c2ddc64961d52b146" target="_blank" rel="noopener">车内各种仪表指示灯.png</a> <span class='badge'>png</span><span class='dim'> · 车内各种仪表指示灯.png 下载</span></li><li data-search="新能源汽车工程导论 帕萨特B5组合仪表图.png">📄 <a href="https://d0.ananas.chaoxing.com/download/247dc86013045170c1926ffe5554e242" target="_blank" rel="noopener">帕萨特B5组合仪表图.png</a> <span class='badge'>png</span><span class='dim'> · 帕萨特B5组合仪表图.png 下载</span></li><li data-search="新能源汽车工程导论 景-第4-1章汽车构造.ppt">📄 <a href="https://d0.ananas.chaoxing.com/download/b89e22b331f43caa1bdc640cd5c91afc" target="_blank" rel="noopener">景-第4-1章汽车构造.ppt</a> <span class='badge'>ppt</span><span class='dim'> · 景-第4-1章汽车构造.ppt 下载</span></li><li data-search="新能源汽车工程导论 第二版-新能源汽车专业导论实验报告.docx">📄 <a href="https://d0.ananas.chaoxing.com/download/6945135239b4c6a52aebab4a1cb67241" target="_blank" rel="noopener">第二版-新能源汽车专业导论实验报告.docx</a> <span class='badge'>docx</span><span class='dim'> · 第二版-新能源汽车专业导论实验报告.docx 下载</span></li></ul></details>
+<details class='block'><summary>汽车类竞赛（3 项）</summary><ul><li data-search="汽车类竞赛 1_关于举办新能源汽车技术校内选拔赛通知.docx">📄 <a href="https://d0.ananas.chaoxing.com/download/06b9e565856bf9dfb4358ee7cb9e8b31" target="_blank" rel="noopener">1_关于举办新能源汽车技术校内选拔赛通知.docx</a> <span class='badge'>docx</span><span class='dim'> · 1_关于举办新能源汽车技术校内选拔赛通知.docx 下载</span></li><li data-search="汽车类竞赛 关于举办 “景格杯”第二届全国汽车技术虚拟仿真大赛的通知.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/896a0d112633aeceee5888f1cccedb90" target="_blank" rel="noopener">关于举办 “景格杯”第二届全国汽车技术虚拟仿真大赛的通知.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 关于举办 “景格杯”第二届全国汽车技术虚拟仿真大赛的通知.pdf 下载</span></li><li data-search="汽车类竞赛 2021“景格杯”第二届汽车技术虚拟仿真大赛比赛细则.doc">📄 <a href="https://d0.ananas.chaoxing.com/download/288806880fda117b8691a41a2f9e5503" target="_blank" rel="noopener">2021“景格杯”第二届汽车技术虚拟仿真大赛比赛细则.doc</a> <span class='badge'>doc</span><span class='dim'> · 2021“景格杯”第二届汽车技术虚拟仿真大赛比赛细则.doc 下载</span></li></ul></details>
+<details class='block'><summary>焊条电弧焊技能基础训练（1 项）</summary><ul><li data-search="焊条电弧焊技能基础训练 焊条电弧焊技能基础训练（修改版）">📁 焊条电弧焊技能基础训练（修改版） <span class='dim'></span></li></ul></details>
+<details class='block'><summary>电子实习（二）（8 项）</summary><ul><li data-search="电子实习（二） 2025-10-22 092601903.jpg">📄 <a href="https://d0.ananas.chaoxing.com/download/147b4078f357eef1d8355ed7e8c5a4e0" target="_blank" rel="noopener">2025-10-22 092601903.jpg</a> <span class='badge'>jpg</span><span class='dim'> · 2025-10-22 092601903.jpg 下载</span></li><li data-search="电子实习（二） IMG_2581.JPG">📄 <a href="https://d0.ananas.chaoxing.com/download/209db2b7beaefe055e345288c1a9e44f" target="_blank" rel="noopener">IMG_2581.JPG</a> <span class='badge'>jpg</span><span class='dim'> · IMG_2581.JPG 下载</span></li><li data-search="电子实习（二） IMG_2579.JPG">📄 <a href="https://d0.ananas.chaoxing.com/download/fb07dc8a82fcf31509a8fc6bf5218c78" target="_blank" rel="noopener">IMG_2579.JPG</a> <span class='badge'>jpg</span><span class='dim'> · IMG_2579.JPG 下载</span></li><li data-search="电子实习（二） IMG_0336.JPG">📄 <a href="https://d0.ananas.chaoxing.com/download/be41d4f6f0431031a403c03189a641b2" target="_blank" rel="noopener">IMG_0336.JPG</a> <span class='badge'>jpg</span><span class='dim'> · IMG_0336.JPG 下载</span></li><li data-search="电子实习（二） 收音机  调试.txt">📄 <a href="https://d0.ananas.chaoxing.com/download/fe90e45169fc1c6e4e3e2baae90cccf8" target="_blank" rel="noopener">收音机  调试.txt</a> <span class='badge'>txt</span><span class='dim'> · 收音机 调试.txt 下载</span></li><li data-search="电子实习（二） PCB电路板的设计与制作.ppt">📄 <a href="https://d0.ananas.chaoxing.com/download/22be0c380d3c8ed0d656f9586daf1141" target="_blank" rel="noopener">PCB电路板的设计与制作.ppt</a> <span class='badge'>ppt</span><span class='dim'> · PCB电路板的设计与制作.ppt 下载</span></li><li data-search="电子实习（二） 5-电子焊接工艺.pptx">📄 <a href="https://d0.ananas.chaoxing.com/download/483bc333676c75dd0e4e0818018a2543" target="_blank" rel="noopener">5-电子焊接工艺.pptx</a> <span class='badge'>pptx</span><span class='dim'> · 5-电子焊接工艺.pptx 下载</span></li><li data-search="电子实习（二） 最全电子元器件基础知识.pdf">📄 <a href="https://d0.ananas.chaoxing.com/download/04c1f0b62c5ac087506452c091fb680c" target="_blank" rel="noopener">最全电子元器件基础知识.pdf</a> <span class='badge'>pdf</span><span class='dim'> · 最全电子元器件基础知识.pdf 下载</span></li></ul></details>
+<details class='block'><summary>计算机基础上机课（6 项）</summary><ul><li data-search="计算机基础上机课 PPT练习素材及图文教程">📁 PPT练习素材及图文教程 <span class='dim'></span></li><li data-search="计算机基础上机课 EXCEL(二)练习素材及图文教程">📁 EXCEL(二)练习素材及图文教程 <span class='dim'></span></li><li data-search="计算机基础上机课 EXCEL（一）练习素材及图文教程">📁 EXCEL（一）练习素材及图文教程 <span class='dim'></span></li><li data-search="计算机基础上机课 word（三）练习素材及图文教程">📁 word（三）练习素材及图文教程 <span class='dim'></span></li><li data-search="计算机基础上机课 word(二)练习素材及图文教程">📁 word(二)练习素材及图文教程 <span class='dim'></span></li><li data-search="计算机基础上机课 word(一)练习素材及图文教程">📁 word(一)练习素材及图文教程 <span class='dim'></span></li></ul></details>
+<details class='block'><summary>马克思主义基本原理（2026秋）（17 项）</summary><ul><li data-search="马克思主义基本原理（2026秋） 专题一延伸资料">📁 专题一延伸资料 <span class='dim'></span></li><li data-search="马克思主义基本原理（2026秋） 专题二延伸资料">📁 专题二延伸资料 <span class='dim'></span></li><li data-search="马克思主义基本原理（2026秋） 专题三延伸资料">📁 专题三延伸资料 <span class='dim'></span></li><li data-search="马克思主义基本原理（2026秋） 专题四延伸资料">📁 专题四延伸资料 <span class='dim'></span></li><li data-search="马克思主义基本原理（2026秋） 专题五延伸资料">📁 专题五延伸资料 <span class='dim'></span></li><li data-search="马克思主义基本原理（2026秋） 专题六延伸资料">📁 专题六延伸资料 <span class='dim'></span></li><li data-search="马克思主义基本原理（2026秋） 专题七延伸资料">📁 专题七延伸资料 <span class='dim'></span></li><li data-search="马克思主义基本原理（2026秋） 专题八延伸资料">📁 专题八延伸资料 <span class='dim'></span></li><li data-search="马克思主义基本原理（2026秋） 虚拟仿真">📁 虚拟仿真 <span class='dim'></span></li><li data-search="马克思主义基本原理（2026秋） 每周时事关注">📁 每周时事关注 <span class='dim'></span></li><li data-search="马克思主义基本原理（2026秋） 榜样的力量">📁 榜样的力量 <span class='dim'></span></li><li data-search="马克思主义基本原理（2026秋） 理论之光">📁 理论之光 <span class='dim'></span></li><li data-search="马克思主义基本原理（2026秋） 经典著作">📁 经典著作 <span class='dim'></span></li><li data-search="马克思主义基本原理（2026秋） 课件">📁 课件 <span class='dim'></span></li><li data-search="马克思主义基本原理（2026秋） 课程思维导图">📁 课程思维导图 <span class='dim'></span></li><li data-search="马克思主义基本原理（2026秋） 考研真题库">📁 考研真题库 <span class='dim'></span></li><li data-search="马克思主义基本原理（2026秋） 视频推送">📁 视频推送 <span class='dim'></span></li></ul></details>
+<details class='block'><summary>高等数学1（7 项）</summary><ul><li data-search="高等数学1 20251201223759148.jpg">📄 <a href="https://d0.ananas.chaoxing.com/download/7fb18a54971a597da5b08b4922e1daf7" target="_blank" rel="noopener">20251201223759148.jpg</a> <span class='badge'>jpg</span><span class='dim'> · 20251201223759148.jpg 下载</span></li><li data-search="高等数学1 20251123215500901.jpg">📄 <a href="https://d0.ananas.chaoxing.com/download/712d15bd901834db3ad32744e45784a9" target="_blank" rel="noopener">20251123215500901.jpg</a> <span class='badge'>jpg</span><span class='dim'> · 20251123215500901.jpg 下载</span></li><li data-search="高等数学1 20251123215500797.jpg">📄 <a href="https://d0.ananas.chaoxing.com/download/a8f9af01f417beaa50c086787362b8f2" target="_blank" rel="noopener">20251123215500797.jpg</a> <span class='badge'>jpg</span><span class='dim'> · 20251123215500797.jpg 下载</span></li><li data-search="高等数学1 20251117065147660.jpg">📄 <a href="https://d0.ananas.chaoxing.com/download/3a2efe7ada8b5298b0fd0f40ff0993da" target="_blank" rel="noopener">20251117065147660.jpg</a> <span class='badge'>jpg</span><span class='dim'> · 20251117065147660.jpg 下载</span></li><li data-search="高等数学1 20251008200629662.jpg">📄 <a href="https://d0.ananas.chaoxing.com/download/6f660f7af1ca726ba2ccb02dd37f33d7" target="_blank" rel="noopener">20251008200629662.jpg</a> <span class='badge'>jpg</span><span class='dim'> · 20251008200629662.jpg 下载</span></li><li data-search="高等数学1 4.1 指数的运算（精讲）-.docx">📄 <a href="https://d0.ananas.chaoxing.com/download/da2c75bb4e7024655e29398c09b32f63" target="_blank" rel="noopener">4.1 指数的运算（精讲）-.docx</a> <span class='badge'>docx</span><span class='dim'> · 4.1 指数的运算（精讲）-.docx 下载</span></li><li data-search="高等数学1 4.3 对数运算（精讲）-.docx">📄 <a href="https://d0.ananas.chaoxing.com/download/e79ffd26c96525a5a970b67e188fc65e" target="_blank" rel="noopener">4.3 对数运算（精讲）-.docx</a> <span class='badge'>docx</span><span class='dim'> · 4.3 对数运算（精讲）-.docx 下载</span></li></ul></details>
+</div>
+
+<h2 id="discussions">讨论</h2>
+<div>
+<details class='block'><summary>2026全国大学生AI答题实践竞赛（1 个话题）</summary><ul><li data-search="2026全国大学生AI答题实践竞赛 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>C语言程序设计（1 个话题）</summary><ul><li data-search="C语言程序设计 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>中华民族共同体概论（2026春）（1 个话题）</summary><ul><li data-search="中华民族共同体概论（2026春） 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>中国近现代史纲要周二周六（1 个话题）</summary><ul><li data-search="中国近现代史纲要周二周六 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>体育2（1 个话题）</summary><ul><li data-search="体育2 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>俄国近代思想史（1 个话题）</summary><ul><li data-search="俄国近代思想史 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>公共日语（1 个话题）</summary><ul><li data-search="公共日语 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>军事理论课（1 个话题）</summary><ul><li data-search="军事理论课 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>吉利企业文化（1 个话题）</summary><ul><li data-search="吉利企业文化 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>国家安全教育（1 个话题）</summary><ul><li data-search="国家安全教育 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>大学人文教程（1 个话题）</summary><ul><li data-search="大学人文教程 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>大学物理(一)-1（1 个话题）</summary><ul><li data-search="大学物理(一)-1 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>大学物理（一）-2（1 个话题）</summary><ul><li data-search="大学物理（一）-2 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>大学生安全教育（1 个话题）</summary><ul><li data-search="大学生安全教育 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>大学生实验室准入教育（1 个话题）</summary><ul><li data-search="大学生实验室准入教育 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>大学生心理健康教育（1 个话题）</summary><ul><li data-search="大学生心理健康教育 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>大学生职业核心能力（1 个话题）</summary><ul><li data-search="大学生职业核心能力 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>大学英语1（1 个话题）</summary><ul><li data-search="大学英语1 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>大学英语2（1 个话题）</summary><ul><li data-search="大学英语2 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>大学英语3（1 个话题）</summary><ul><li data-search="大学英语3 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>实验十  基于冷却法的金属比热容的测量2026（1 个话题）</summary><ul><li data-search="实验十  基于冷却法的金属比热容的测量2026 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>实验十六   静电场的模拟（2026年）（1 个话题）</summary><ul><li data-search="实验十六   静电场的模拟（2026年） 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>工程力学（1 个话题）</summary><ul><li data-search="工程力学 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>工程图学及CAD（一）-1（1 个话题）</summary><ul><li data-search="工程图学及CAD（一）-1 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>开学第一课--拥抱成长，点亮“心”灯（1 个话题）</summary><ul><li data-search="开学第一课--拥抱成长，点亮“心”灯 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>形势与政策-3（1 个话题）</summary><ul><li data-search="形势与政策-3 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>思想道德与法治（1 个话题）</summary><ul><li data-search="思想道德与法治 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>新时代大学生劳动教育3（实践）2026-2027-1（1 个话题）</summary><ul><li data-search="新时代大学生劳动教育3（实践）2026-2027-1 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>新能源汽车原理与构造（1 个话题）</summary><ul><li data-search="新能源汽车原理与构造 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>新能源汽车工程导论（2 个话题）</summary><ul><li data-search="新能源汽车工程导论 讨论">💬 讨论</li><li data-search="新能源汽车工程导论 编辑">💬 编辑</li></ul></details>
+<details class='block'><summary>汽车类竞赛（1 个话题）</summary><ul><li data-search="汽车类竞赛 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>焊条电弧焊技能基础训练（1 个话题）</summary><ul><li data-search="焊条电弧焊技能基础训练 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>电子实习（二）（1 个话题）</summary><ul><li data-search="电子实习（二） 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>电工电子学（1 个话题）</summary><ul><li data-search="电工电子学 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>计算机基础上机课（1 个话题）</summary><ul><li data-search="计算机基础上机课 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>认识实习（1 个话题）</summary><ul><li data-search="认识实习 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>马克思主义基本原理（1 个话题）</summary><ul><li data-search="马克思主义基本原理 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>马克思主义基本原理（2026秋）（1 个话题）</summary><ul><li data-search="马克思主义基本原理（2026秋） 讨论">💬 讨论</li></ul></details>
+<details class='block'><summary>高等数学1（1 个话题）</summary><ul><li data-search="高等数学1 讨论">💬 讨论</li></ul></details>
+</div>
+
 <footer>数据来自学习通只读巡检 · 打开页面看到的是最近一次巡检结果<br>把本页“添加到主屏幕”，就像装了一个 App</footer>
 <script>
 const q = document.getElementById('q');
